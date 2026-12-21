@@ -203,7 +203,10 @@ async function searchTrain(){
    });
   }
 
-  if(trains.length === 0){
+ if(/^\d+$/.test(query)){
+  trains = trains.filter(t => t.number === query);
+}
+ if(trains.length === 0){
    results.textContent =
     "No matching trains found. Try another number or name.";
    return;
