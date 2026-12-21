@@ -246,30 +246,123 @@ async function searchTrain(){
  }
 }
 
-function showTrain(train){
+
+async function showTrain(train){
 
  const box = document.getElementById("information");
- box.replaceChildren();
 
- const status = document.createElement("div");
- status.className = "status";
- status.textContent = "● TRAIN FOUND";
+ box.textContent = "Loading train schedule...";
 
- const title = document.createElement("h3");
- title.style.margin = "12px 0";
- title.textContent = train.name;
+ try {
+   const response = await fetch(
+     "https://lokox.devh.in/api/v1/train/schedule",
+     {
+       method: "POST",
+       headers: {
+         "Content-Type": "application/json"
+       },
+       body: JSON.stringify({
+         train: train.number
+       })
+     }
+   );
 
- const details = document.createElement("p");
- details.className = "muted";
- details.textContent =
-  "Train number: " + train.number +
-  "\nSchedule: Next development step" +
-  "\nLive status: Not checked yet";
+   if(!response.ok){
+     throw new Error("API Error: " + response.status);
+   }
 
- details.style.whiteSpace = "pre-line";
+   const data = await response.json();
 
- box.append(status,title,details);
- box.scrollIntoView({behavior:"smooth",block:"center"});
+   console.log("Schedule response:", data);
+
+   box.replaceChildren();
+
+   const title = document.createElement("h3");
+   title.textContent = train.name + " (" + train.number + ")";
+
+   const status = document.createElement("p");
+   status.className = "status";
+   status.textContent = "● SCHEDULE RESPONSE RECEIVED";
+
+   box.append(title,status);
+
+   function findStops(obj, depth=0){
+     if(depth > 5 || !obj) return [];
+
+     if(Array.isArray(obj)){
+       if(obj.length && obj.every(x =>
+         x && typeof x === "object" &&
+         !Array.isArray(x) &&
+         ("station" in x || "station_name" in x ||
+          "station_code" in x || "stationName" in x ||
+          "name" in x || "code" in x)
+       )) return obj;
+
+       for(const item of obj){
+         const found = findStops(item,depth+1);
+         if(found.length) return found;
+       }
+     }
+
+     if(typeof obj === "object"){
+       for(const value of Object.values(obj)){
+         const found = findStops(value,depth+1);
+         if(found.length) return found;
+       }
+     }
+
+     return [];
+   }
+
+   const stops = findStops(data);
+
+   if(!stops.length){
+     const msg = document.createElement("p");
+     msg.className = "muted";
+     msg.textContent =
+       "Schedule received, but station format needs checking.";
+     box.append(msg);
+     return;
+   }
+
+   const heading = document.createElement("h3");
+   heading.textContent = "Complete Train Route (" + stops.length + " stops)";
+   heading.style.margin = "18px 0";
+   box.append(heading);
+
+   stops.forEach((stop,index)=>{
+
+     const card = document.createElement("div");
+     card.className = "result-btn";
+     card.style.padding = "12px";
+
+     const name = document.createElement("strong");
+     name.textContent =
+       (index+1) + ". " +
+       (stop.station_name || stop.stationName ||
+        stop.station || stop.name || stop.code || "Station");
+
+     const timing = document.createElement("p");
+     timing.className = "muted";
+
+     timing.textContent =
+       "Arrival: " + (stop.arrival || stop.arrival_time || "--") +
+       "\nDeparture: " + (stop.departure || stop.departure_time || "--") +
+       "\nHalt: " + (stop.halt || stop.halt_time || "--");
+
+     timing.style.whiteSpace = "pre-line";
+
+     card.append(name,timing);
+     box.append(card);
+   });
+
+ } catch(error) {
+
+   box.textContent =
+     "Unable to load schedule. Please try again.";
+
+   console.error(error);
+ }
 }
 
 document.getElementById("trainInput")
