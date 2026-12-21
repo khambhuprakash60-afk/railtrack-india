@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>RailTrack India</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #071426;
+  color: white;
+  padding-bottom: 85px;
+}
+
+header {
+  padding: 22px 18px;
+  background: #10243d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: bold;
+  color: #43d9a3;
+}
+
+.tagline {
+  font-size: 11px;
+  color: #a8bbd0;
+  margin-top: 5px;
+}
+
+.language {
+  background: #1b3655;
+  border: 0;
+  color: white;
+  padding: 9px;
+  border-radius: 8px;
+}
+
+.container {
+  padding: 18px;
+}
+
+h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #a8bbd0;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  background: #142b46;
+  border: 1px solid #284563;
+  border-radius: 13px;
+  padding: 15px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #071426;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.search-box button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  background: #20c997;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 15px;
+  color: #071426;
+}
+
+.section-title {
+  margin: 25px 0 13px;
+  font-size: 17px;
+}
+
+.card {
+  background: #142b46;
+  border: 1px solid #284563;
+  border-radius: 13px;
+  padding: 16px;
+  margin-bottom: 13px;
+}
+
+.status {
+  color: #20c997;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.train-name {
+  font-size: 17px;
+  font-weight: bold;
+  margin: 12px 0 7px;
+}
+
+.train-info {
+  font-size: 12px;
+  color: #a8bbd0;
+  line-height: 1.7;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+}
+
+.feature {
+  background: #142b46;
+  padding: 17px 12px;
+  border-radius: 12px;
+  border: 1px solid #284563;
+}
+
+.feature span {
+  font-size: 24px;
+}
+
+.feature h3 {
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.feature p {
+  font-size: 11px;
+  color: #a8bbd0;
+  margin-top: 5px;
+}
+
+.notice {
+  margin-top: 20px;
+  background: #392d16;
+  color: #f5d58a;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #10243d;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 5px;
+  border-top: 1px solid #284563;
+}
+
+nav a {
+  color: #b8c8d9;
+  text-decoration: none;
+  font-size: 11px;
+}
+
+footer {
+  text-align: center;
+  color: #8296ac;
+  padding: 25px 10px;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">🚆 RailTrack India</div>
+    <div class="tagline">SMART TRAIN TRACKING SYSTEM</div>
+  </div>
+  <button class="language">EN ▾</button>
+</header>
+
+<main class="container">
+
+  <h2>Where is your train?</h2>
+  <p class="subtitle">
+    Search trains and check their running status.
+  </p>
+
+  <div class="search-box">
+    <input
+      type="text"
+      id="trainInput"
+      placeholder="Enter train number or name"
+    >
+    <button onclick="searchTrain()">
+      🔍 Search Train
+    </button>
+  </div>
+
+  <h3 class="section-title">Train Information</h3>
+
+  <div class="card">
+    <div class="status">● DEMO PREVIEW</div>
+    <div class="train-name">Train tracking will appear here</div>
+    <div class="train-info">
+      Train number: Search a train to begin<br>
+      Current location: Awaiting data<br>
+      Running status: Not connected<br>
+      Expected arrival: Not available
+    </div>
+  </div>
+
+  <h3 class="section-title">Explore Features</h3>
+
+  <div class="features">
+
+    <div class="feature">
+      <span>📍</span>
+      <h3>Live Train Map</h3>
+      <p>Train location on map</p>
+    </div>
+
+    <div class="feature">
+      <span>⏱️</span>
+      <h3>Train Status</h3>
+      <p>Delay and arrival updates</p>
+    </div>
+
+    <div class="feature">
+      <span>🚉</span>
+      <h3>Station Status</h3>
+      <p>Station arrival information</p>
+    </div>
+
+    <div class="feature">
+      <span>🛤️</span>
+      <h3>Train Route</h3>
+      <p>Complete route details</p>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    ⚠️ This is an initial demo. Live railway data is
+    not connected yet. No location or timing shown
+    here should be treated as real-time information.
+  </div>
+
+</main>
+
+<footer>
+  © 2026 RailTrack India<br>
+  Accurate Information. Smarter Journeys.
+</footer>
+
+<nav>
+  <a href="#">🏠 Home</a>
+  <a href="#trainInput">🔍 Search</a>
+  <a href="#">🗺️ Map</a>
+  <a href="#">👤 Profile</a>
+</nav>
+
+<script>
+function searchTrain() {
+  const train = document
+    .getElementById("trainInput")
+    .value.trim();
+
+  if (!train) {
+    alert("Please enter a train number or name.");
+    return;
+  }
+
+  alert(
+    "Your search: " + train +
+    "\nLive railway data connection is not available yet."
+  );
+}
+</script>
+
+</body>
+</html>
