@@ -3,672 +3,529 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f36b21">
 <title>RailTrack India</title>
 
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
---orange:#f36b21;
---dark:#182333;
---muted:#718096;
---bg:#f4f6fa;
---white:#fff;
---line:#e8edf3;
-}
-body{
-font-family:Arial,sans-serif;
-background:var(--bg);
-color:var(--dark);
-padding-bottom:85px;
-}
-header{
-background:white;
-padding:16px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-border-bottom:1px solid var(--line);
-position:sticky;
-top:0;
-z-index:10;
-}
-.brand{font-size:19px;font-weight:800}
-.brand span{color:var(--orange)}
-.logo{font-size:25px;margin-right:7px}
-select{
-padding:9px;
-border:1px solid var(--line);
-border-radius:10px;
-background:white;
-}
-.hero{
-margin:15px;
-padding:25px 19px;
-border-radius:23px;
-color:white;
-background:linear-gradient(120deg,#f36b21,#ff9a57);
-box-shadow:0 12px 30px #f36b2130;
-}
-.hero small{font-weight:bold;letter-spacing:1px}
-.hero h1{font-size:32px;margin:15px 0 9px;line-height:1.15}
-.hero p{font-size:14px;color:#fff1e9;line-height:1.5}
-.search{
-display:flex;
-background:white;
-padding:7px;
-border-radius:14px;
-margin-top:22px;
-gap:7px;
-}
-.search input{
-width:100%;
-min-width:0;
-border:0;
-outline:0;
-padding:10px;
-font-size:15px;
-color:#182333;
-}
-button{cursor:pointer}
-.search button{
-border:0;
-background:#182333;
-color:white;
-padding:12px 16px;
-border-radius:10px;
-font-weight:bold;
-}
-.hero-foot{
-margin-top:14px;
-font-size:11px;
-color:#fff3eb;
-}
-main{padding:0 15px}
-.heading{
-display:flex;
-justify-content:space-between;
-align-items:center;
-margin:25px 2px 14px;
-}
-.heading h2{font-size:19px}
-.heading p{font-size:12px;color:var(--muted);margin-top:5px}
-.grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:11px;
-}
-.card{
-background:white;
-padding:17px 13px;
-border-radius:17px;
-border:1px solid var(--line);
-text-align:left;
-box-shadow:0 5px 15px #18233308;
-}
-.card:active{transform:scale(.98)}
-.icon{
-width:43px;
-height:43px;
-display:grid;
-place-items:center;
-background:#fff0e6;
-color:var(--orange);
-border-radius:13px;
-font-size:22px;
-margin-bottom:12px;
-}
-.card b{font-size:14px;display:block}
-.card p{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
-.panel{
-background:white;
-padding:18px;
-border:1px solid var(--line);
-border-radius:17px;
-margin-top:12px;
-}
-.panel h3{font-size:16px;margin-bottom:7px}
-.panel p{font-size:12px;color:var(--muted);margin-bottom:13px}
-.field{
-display:flex;
-gap:8px;
-}
-.field input{
-width:100%;
-min-width:0;
-padding:12px;
-border:1px solid var(--line);
-border-radius:10px;
-outline-color:var(--orange);
-}
-.primary{
-background:var(--orange);
-color:white;
-border:0;
-border-radius:10px;
-padding:12px 15px;
-font-weight:bold;
-}
-.results,.details{
-display:none;
-background:white;
-margin-top:14px;
-border:1px solid var(--line);
-border-radius:15px;
-overflow:hidden;
-}
-.results.show,.details.show{display:block}
-.result-head{
-padding:14px;
-font-size:12px;
-font-weight:bold;
-border-bottom:1px solid var(--line);
-}
-.train{
-padding:15px;
-border-bottom:1px solid var(--line);
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:8px;
-}
-.train b{font-size:14px}
-.train small{display:block;color:var(--muted);margin-top:5px}
-.view{
-background:#fff0e6;
-color:#d95a17;
-border:0;
-border-radius:9px;
-padding:10px;
-font-weight:bold;
-}
-.empty{
-padding:20px;
-text-align:center;
-font-size:13px;
-color:var(--muted);
-}
-.details{padding:16px}
-.details h3{margin-bottom:9px}
-.details p{font-size:13px;color:var(--muted);margin-bottom:12px}
-.notice{
-font-size:11px;
-line-height:1.5;
-color:var(--muted);
-padding:20px 3px;
-}
-.bottom{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:white;
-border-top:1px solid var(--line);
-display:flex;
-justify-content:space-around;
-padding:11px 5px;
-z-index:10;
-}
-.bottom button{
-border:0;
-background:none;
-color:#8490a0;
-font-size:11px;
-font-weight:bold;
-}
-.bottom button span{display:block;font-size:20px;margin-bottom:3px}
-.bottom button.active{color:var(--orange)}
-.toast{
-position:fixed;
-bottom:80px;
-left:50%;
-transform:translateX(-50%);
-background:#182333;
-color:white;
-padding:12px 16px;
-border-radius:10px;
-font-size:12px;
-display:none;
-z-index:30;
-}
-.toast.show{display:block}
-pre{
-white-space:pre-wrap;
-overflow-wrap:anywhere;
-font-size:12px;
-color:#536174;
-}
-@media(min-width:700px){
-main{max-width:950px;margin:auto}
-.hero{max-width:920px;margin:20px auto}
-.grid{grid-template-columns:repeat(4,1fr)}
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#fff;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8eaf0;position:sticky;top:0;z-index:10}
+.logo{font-size:21px;font-weight:800;color:#f36b21}
+.logo span{color:#172033}
+nav{font-size:12px;color:#657084}
+main{max-width:1100px;margin:auto;padding:22px 15px}
+.hero{background:linear-gradient(120deg,#172b4d,#244d79);color:#fff;padding:28px 22px;border-radius:20px}
+.hero h1{font-size:27px;margin-bottom:9px}
+.hero p{color:#dce7f5;font-size:14px;line-height:1.5}
+.searchbox{display:flex;gap:8px;margin-top:22px;background:#fff;padding:7px;border-radius:12px}
+.searchbox input{min-width:0;flex:1;border:0;outline:0;padding:12px;font-size:15px;color:#172033}
+button{border:0;border-radius:9px;padding:12px 17px;background:#f36b21;color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+.secondary{background:#eaf0f7;color:#26374e}
+.small{font-size:12px;color:#718096;margin-top:10px}
+.section{background:#fff;border:1px solid #e8ebf1;border-radius:16px;padding:18px;margin-top:17px}
+.section h2{font-size:18px;margin-bottom:13px}
+.hidden{display:none!important}
+.status{font-size:13px;color:#64748b;margin:12px 0}
+.results{display:grid;gap:9px}
+.result{border:1px solid #e7eaf0;border-radius:12px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.result strong{display:block;font-size:14px}
+.result small{color:#718096;display:block;margin-top:5px}
+.tag{font-size:10px;background:#fff0e7;color:#d65a18;padding:5px 8px;border-radius:20px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:#f6f8fb;border-radius:12px;padding:13px;min-width:0}
+.metric small{display:block;color:#718096;font-size:11px}
+.metric strong{display:block;font-size:17px;margin-top:6px;overflow-wrap:anywhere}
+.good{color:#14804a}.bad{color:#d14a35}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:600px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f4;white-space:nowrap}
+th{background:#f5f7fa;color:#526176}
+tr.current{background:#fff4ec;font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.actions button{font-size:12px}
+#map{height:360px;border-radius:13px;overflow:hidden;background:#e5eaf0}
+.mapnote{font-size:12px;color:#718096;margin-top:8px}
+.train3d{height:100px;border-radius:14px;background:linear-gradient(120deg,#182c4b,#385d85);display:flex;align-items:center;justify-content:center;perspective:500px;overflow:hidden;margin-top:12px}
+.train3d .train{font-size:60px;transform:rotateY(-18deg) rotateX(5deg);filter:drop-shadow(8px 12px 5px #07142688);animation:move 4s ease-in-out infinite alternate}
+@keyframes move{from{transform:translateX(-35px) rotateY(-18deg) rotateX(5deg)}to{transform:translateX(35px) rotateY(-18deg) rotateX(5deg)}}
+.notice{background:#fff8e9;color:#82521a;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:12px}
+footer{text-align:center;color:#8290a3;font-size:11px;padding:25px}
+@media(max-width:650px){
+ header{padding:13px}
+ main{padding:15px 11px}
+ .hero{padding:23px 16px}
+ .hero h1{font-size:23px}
+ .searchbox{flex-wrap:wrap}
+ .searchbox input{flex-basis:100%}
+ .searchbox button{flex:1}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ #map{height:300px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-<div class="brand">
-<span class="logo">🚆</span>RailTrack <span>India</span>
-</div>
-<select id="language">
-<option value="en">English</option>
-<option value="hi">हिन्दी</option>
-<option value="gu">ગુજરાતી</option>
-</select>
+  <div class="logo">🚆 RailTrack <span>India</span></div>
+  <nav>SMART TRAIN TRACKING</nav>
 </header>
 
+<main>
 <section class="hero">
-<small id="tagline">INDIAN RAILWAYS • SMART JOURNEY</small>
-<h1 id="title">Every journey,<br>one smart search.</h1>
-<p id="subtitle">Find trains, check schedules and follow your journey.</p>
-
-<form class="search" id="searchForm">
-<input id="trainInput" type="text"
-placeholder="Enter train name or number"
-autocomplete="off">
-<button id="searchBtn" type="submit">Search →</button>
-</form>
-
-<div class="hero-foot">
-✓ Train schedules &nbsp; ✓ Running updates &nbsp; ✓ Route details
-</div>
+  <h1>Where is your train?</h1>
+  <p>Search by train name, train number, station name or city.</p>
+  <div class="searchbox">
+    <input id="query" type="text" placeholder="Example: 12951, Rajdhani, Ahmedabad">
+    <button id="searchBtn" onclick="searchAll()">Search</button>
+    <button class="secondary" onclick="clearSearch()">Clear</button>
+  </div>
+  <div class="small" style="color:#dce7f5">Search Indian Railways trains and stations.</div>
 </section>
 
-<main>
+<section class="section">
+  <h2>🔎 Search Results</h2>
+  <div id="searchStatus" class="status">Enter a train name, number or station to begin.</div>
+  <div id="results" class="results"></div>
+</section>
 
-<div class="results" id="results">
-<div class="result-head" id="resultHead">SEARCH RESULTS</div>
-<div id="resultList"></div>
-</div>
+<section id="trainPanel" class="section hidden">
+  <h2 id="trainTitle">Train Information</h2>
+  <div id="trainStatus" class="status">Select a train to load information.</div>
 
-<div class="details" id="details"></div>
+  <div class="grid">
+    <div class="metric"><small>Running Status</small><strong id="running">--</strong></div>
+    <div class="metric"><small>Current Station</small><strong id="currentStation">--</strong></div>
+    <div class="metric"><small>Delay / Early</small><strong id="delay">--</strong></div>
+    <div class="metric"><small>Next Station</small><strong id="nextStation">--</strong></div>
+    <div class="metric"><small>Expected Arrival</small><strong id="expected">--</strong></div>
+    <div class="metric"><small>Platform</small><strong id="platform">Not available</strong></div>
+  </div>
 
-<div class="heading">
-<div>
-<h2 id="quickTitle">Explore RailTrack</h2>
-<p id="quickSubtitle">Everything you need for your journey</p>
-</div>
-</div>
+  <div class="actions">
+    <button onclick="loadSchedule()">📋 Schedule</button>
+    <button onclick="loadLive()">📍 Refresh Live Status</button>
+    <button onclick="loadRoute()">🗺️ Route Map</button>
+    <button onclick="enableAlerts()">🔔 Enable 10-min Alert</button>
+  </div>
 
-<div class="grid">
-<button class="card" onclick="liveStatus()">
-<div class="icon">⏱️</div>
-<b>Live Train Status</b>
-<p>Running position and delay</p>
-</button>
+  <div class="notice">
+    Live updates and platform numbers are shown only when supplied by the data service.
+    Platform information can change; confirm it at the station.
+  </div>
 
-<button class="card" onclick="schedule()">
-<div class="icon">📋</div>
-<b>Train Schedule</b>
-<p>Stops, timings and halts</p>
-</button>
+  <div class="train3d">
+    <div class="train">🚆</div>
+  </div>
+  <div class="small">3D-style train animation • Visual representation, not a scale model.</div>
+</section>
 
-<button class="card" onclick="routeMap()">
-<div class="icon">🗺️</div>
-<b>Route Map</b>
-<p>Explore the train route</p>
-</button>
+<section id="schedulePanel" class="section hidden">
+  <h2>🕒 Complete Train Schedule</h2>
+  <div id="scheduleStatus" class="status">Schedule not loaded.</div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Station</th><th>Arrival</th><th>Departure</th>
+          <th>Expected Arrival</th><th>Expected Departure</th>
+          <th>Platform</th><th>Day</th>
+        </tr>
+      </thead>
+      <tbody id="scheduleRows"></tbody>
+    </table>
+  </div>
+</section>
 
-<button class="card" onclick="stationScroll()">
-<div class="icon">🚉</div>
-<b>Live Station</b>
-<p>Arrivals and departures</p>
-</button>
-</div>
+<section id="mapPanel" class="section hidden">
+  <h2>🌍 Train Route Map</h2>
+  <div id="map"></div>
+  <div id="mapStatus" class="mapnote">Route map will appear when route coordinates are available.</div>
+</section>
 
-<div class="heading">
-<div>
-<h2>Journey Tools</h2>
-<p>Quick access to railway information</p>
-</div>
-</div>
+<section id="stationPanel" class="section hidden">
+  <h2 id="stationTitle">🚉 Station Enquiry</h2>
+  <div id="stationStatus" class="status"></div>
+  <div id="stationResults" class="results"></div>
+</section>
 
-<div class="panel" id="stationPanel">
-<h3>🚉 Live Station Enquiry</h3>
-<p>Find trains expected at a station.</p>
-<form class="field" id="stationForm">
-<input id="stationInput" placeholder="Station code e.g. ADI">
-<button class="primary">Search</button>
-</form>
-<div id="stationOutput"></div>
-</div>
+<section class="section">
+  <h2>⚠️ Railway Service Updates</h2>
+  <button onclick="loadExceptions()">Check Cancelled / Diverted Trains</button>
+  <div id="exceptionStatus" class="status">Tap to check current service updates.</div>
+  <div id="exceptionResults" class="results"></div>
+</section>
 
-<div class="panel">
-<h3>⚠️ Railway Service Updates</h3>
-<p>Check cancellations, diversions and service notices.</p>
-<button class="primary" onclick="serviceUpdates()">Load Updates</button>
-<div id="updatesOutput"></div>
-</div>
-
-<div class="notice">
-RailTrack India uses third-party data services.
-Information may be delayed or unavailable.
-This is not an official Indian Railways application.
-Verify important journey information through official railway channels.
-</div>
-
+<section class="section">
+  <h2>🔔 Train Arrival Alert</h2>
+  <p class="status">Enable notifications after selecting a train. The app checks live status while this page remains open and alerts when the next ETA is within 10 minutes.</p>
+  <div id="alertStatus" class="status">Notifications are not enabled.</div>
+</section>
 </main>
 
-<nav class="bottom">
-<button class="active" onclick="goHome()"><span>⌂</span>Home</button>
-<button onclick="focusSearch()"><span>⌕</span>Search</button>
-<button onclick="liveStatus()"><span>◷</span>Live</button>
-<button onclick="stationScroll()"><span>▤</span>Station</button>
-</nav>
+<footer>RailTrack India • Independent train information interface</footer>
 
-<div class="toast" id="toast"></div>
-
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-const API="https://lokox.devh.in";
-let selectedTrain=null;
+const API = "https://lokox.devh.in";
+let selectedTrain = null;
+let selectedDate = localDate();
+let alertTimer = null;
+let mapInstance = null;
+let trainMarker = null;
+let alertSent = {};
 
-const $=id=>document.getElementById(id);
-
-function notify(msg){
-const t=$("toast");
-t.textContent=msg;
-t.classList.add("show");
-clearTimeout(window.toastTimer);
-window.toastTimer=setTimeout(()=>t.classList.remove("show"),3000);
+function localDate(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
 }
 
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+async function api(path, options={}){
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type":"application/json",
+      ...(options.headers || {})
+    }
+  });
+  if(!response.ok) throw new Error("API error: " + response.status);
+  return response.json();
 }
 
-async function api(path,options={}){
-const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),15000);
-
-try{
-const response=await fetch(API+path,{
-...options,
-signal:controller.signal,
-headers:{
-"Content-Type":"application/json",
-...(options.headers||{})
+function post(path, body){
+  return api(path,{
+    method:"POST",
+    body:JSON.stringify(body)
+  });
 }
+
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function first(obj, keys){
+  if(!obj || typeof obj!=="object") return null;
+  for(const key of keys){
+    if(obj[key]!==undefined && obj[key]!==null && obj[key]!=="")
+      return obj[key];
+  }
+  return null;
+}
+
+function findDeep(obj, keys, depth=0){
+  if(!obj || typeof obj!=="object" || depth>7) return null;
+  const direct = first(obj,keys);
+  if(direct!==null) return direct;
+  for(const value of Object.values(obj)){
+    if(value && typeof value==="object"){
+      const found=findDeep(value,keys,depth+1);
+      if(found!==null) return found;
+    }
+  }
+  return null;
+}
+
+function findStops(obj, depth=0){
+  if(!obj || typeof obj!=="object" || depth>7) return [];
+  if(Array.isArray(obj)){
+    if(obj.length && obj.some(x=>x && typeof x==="object" &&
+      first(x,["station_name","station","station_code","stn_name","arrival","arr_time","name"])))
+      return obj;
+    for(const x of obj){
+      const found=findStops(x,depth+1);
+      if(found.length) return found;
+    }
+  }else{
+    for(const key of ["stops","stations","route","schedule","data","result","train_schedule"]){
+      if(obj[key]){
+        const found=findStops(obj[key],depth+1);
+        if(found.length) return found;
+      }
+    }
+    for(const value of Object.values(obj)){
+      if(value && typeof value==="object"){
+        const found=findStops(value,depth+1);
+        if(found.length) return found;
+      }
+    }
+  }
+  return [];
+}
+
+function trainNumber(item){
+  return String(first(item,["number","train_number","train_no","trainNo","code"]) || "");
+}
+
+function show(id){
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function hide(id){
+  document.getElementById(id).classList.add("hidden");
+}
+
+function clearSearch(){
+  document.getElementById("query").value="";
+  document.getElementById("results").innerHTML="";
+  document.getElementById("searchStatus").textContent="Search cleared.";
+  document.getElementById("query").focus();
+}
+
+document.getElementById("query").addEventListener("keydown",e=>{
+  if(e.key==="Enter") searchAll();
 });
 
-const text=await response.text();
-let data;
-try{data=JSON.parse(text)}catch{data={message:text}}
+async function searchAll(){
+  const q=document.getElementById("query").value.trim();
+  if(!q){document.getElementById("searchStatus").textContent="Enter a train or station name.";return;}
 
-if(!response.ok){
-throw new Error(data.message||data.error||"API request failed");
-}
-return data;
-}finally{
-clearTimeout(timer);
-}
-}
+  const btn=document.getElementById("searchBtn");
+  btn.disabled=true;
+  document.getElementById("searchStatus").textContent="Searching trains and stations...";
+  document.getElementById("results").innerHTML="";
 
-function getList(data){
-if(Array.isArray(data))return data;
+  const results=[];
+  const errors=[];
 
-for(const key of ["data","trains","results","items","trainList"]){
-if(Array.isArray(data?.[key]))return data[key];
-}
+  try{
+    const [trains,stations]=await Promise.allSettled([
+      api("/api/v1/search/train?q="+encodeURIComponent(q)),
+      api("/api/v1/search/station?q="+encodeURIComponent(q))
+    ]);
 
-if(data?.data && typeof data.data==="object"){
-for(const key of ["trains","results","items"]){
-if(Array.isArray(data.data[key]))return data.data[key];
-}
-}
-return [];
-}
+    if(trains.status==="fulfilled"){
+      const data=trains.value;
+      const list=Array.isArray(data)?data:
+        Array.isArray(data?.data)?data.data:
+        Array.isArray(data?.trains)?data.trains:
+        Object.entries(data||{}).map(([number,name])=>({number,name}));
 
-function trainNumber(t){
-return t.train_number||t.train_no||t.number||t.trainNumber||t.no||"";
-}
+      list.forEach(item=>{
+        if(typeof item==="string") item={number:item,name:item};
+        const number=trainNumber(item);
+        const name=first(item,["name","train_name","trainName","title"]) ||
+          (number ? "Train "+number : "Train");
+        if(number || name){
+          results.push({
+            type:"train",number,name,
+            raw:item
+          });
+        }
+      });
+    }else errors.push("Train search unavailable");
 
-function trainName(t){
-return t.train_name||t.name||t.trainName||t.title||"Train";
-}
+    if(stations.status==="fulfilled"){
+      const data=stations.value;
+      const list=Array.isArray(data)?data:
+        Array.isArray(data?.data)?data.data:
+        Array.isArray(data?.stations)?data.stations:[];
 
-// TRAIN SEARCH
-$("searchForm").addEventListener("submit",async e=>{
-e.preventDefault();
+      list.forEach(item=>{
+        const code=first(item,["code","station_code","stn_code"]);
+        const name=first(item,["name","station_name","station"]);
+        if(code || name) results.push({type:"station",code,name,raw:item});
+      });
+    }else errors.push("Station search unavailable");
 
-const query=$("trainInput").value.trim();
+    const unique=[];
+    const seen=new Set();
+    results.forEach(r=>{
+      const key=r.type+":"+(r.number||r.code||r.name);
+      if(!seen.has(key)){seen.add(key);unique.push(r);}
+    });
 
-if(!query){
-notify("Enter train number or name");
-$("trainInput").focus();
-return;
-}
-
-const btn=$("searchBtn");
-btn.disabled=true;
-btn.textContent="Searching...";
-
-$("results").classList.add("show");
-$("resultHead").textContent="SEARCHING";
-$("resultList").innerHTML='<div class="empty">Searching trains...</div>';
-$("details").classList.remove("show");
-
-try{
-const data=await api("/api/v1/search/train?q="+encodeURIComponent(query));
-const trains=getList(data);
-
-$("resultHead").textContent=
-trains.length+" TRAIN RESULT(S)";
-
-if(!trains.length){
-$("resultList").innerHTML=
-'<div class="empty">No train found. Please check your search.</div>';
-return;
-}
-
-$("resultList").innerHTML=trains.map((t,i)=>`
-<div class="train">
-<div>
-<b>${escapeHTML(trainName(t))}</b>
-<small>Train Number: ${escapeHTML(trainNumber(t))}</small>
-</div>
-<button class="view" data-index="${i}">Select</button>
-</div>
-`).join("");
-
-document.querySelectorAll("[data-index]").forEach(button=>{
-button.addEventListener("click",()=>{
-selectTrain(trains[Number(button.dataset.index)]);
-});
-});
-
-}catch(error){
-$("resultHead").textContent="SEARCH ERROR";
-$("resultList").innerHTML=
-`<div class="empty">${escapeHTML(error.message)}<br><br>Your search text is محفوظ — try again later.</div>`;
-}finally{
-btn.disabled=false;
-btn.textContent=
-$("language").value==="hi"?"खोजें →":
-$("language").value==="gu"?"શોધો →":"Search →";
-}
-});
-
-function selectTrain(train){
-selectedTrain=train;
-const name=trainName(train);
-const number=trainNumber(train);
-
-$("details").classList.add("show");
-$("details").innerHTML=`
-<h3>🚆 ${escapeHTML(name)}</h3>
-<p>Train Number: ${escapeHTML(number)}</p>
-<p>Train selected successfully. Choose your journey service.</p>
-<button class="primary" onclick="schedule()">Train Schedule</button>
-<button class="primary" onclick="liveStatus()">Live Status</button>
-`;
-$("details").scrollIntoView({behavior:"smooth",block:"nearest"});
+    const root=document.getElementById("results");
+    if(!unique.length){
+      document.getElementById("searchStatus").textContent=
+        errors.length ? errors.join(" • ") : "No matching train or station found.";
+    }else{
+      document.getElementById("searchStatus").textContent=
+        unique.length+" matching result(s) found.";
+      unique.forEach(r=>{
+        const div=document.createElement("div");
+        div.className="result";
+        const label=r.type==="train"?"TRAIN":"STATION";
+        const detail=r.type==="train"
+          ? "Train Number: "+(r.number||"Not provided")
+          : "Station Code: "+(r.code||"Not provided");
+        div.innerHTML=`<div><strong>${esc(r.name)}</strong><small>${esc(detail)}</small></div><span class="tag">${label}</span>`;
+        div.addEventListener("click",()=>{
+          if(r.type==="train") selectTrain(r);
+          else selectStation(r);
+        });
+        root.appendChild(div);
+      });
+    }
+  }catch(e){
+    document.getElementById("searchStatus").textContent="Search failed: "+e.message;
+  }finally{
+    btn.disabled=false;
+  }
 }
 
-async function schedule(){
-if(!selectedTrain){
-notify("Please search and select a train first.");
-focusSearch();
-return;
+async function selectTrain(train){
+  selectedTrain=train;
+  selectedDate=localDate();
+  show("trainPanel");
+  show("schedulePanel");
+  hide("stationPanel");
+  hide("mapPanel");
+
+  document.getElementById("trainTitle").textContent=
+    (train.name||"Selected Train")+" ("+(train.number||"")+")";
+  document.getElementById("trainStatus").textContent="Loading train information...";
+  document.getElementById("scheduleRows").innerHTML="";
+  document.getElementById("scheduleStatus").textContent="Loading schedule...";
+
+  await Promise.allSettled([loadSchedule(),loadLive()]);
+  window.scrollTo({top:document.getElementById("trainPanel").offsetTop-70,behavior:"smooth"});
 }
 
-const box=$("details");
-box.classList.add("show");
-box.innerHTML="<h3>📋 Train Schedule</h3><p>Loading schedule...</p>";
+async function loadSchedule(){
+  if(!selectedTrain?.number){
+    document.getElementById("scheduleStatus").textContent="Train number is missing.";
+    return;
+  }
+  document.getElementById("scheduleStatus").textContent="Loading schedule...";
+  try{
+    const data=await post("/api/v1/train/schedule",{train:selectedTrain.number});
+    const stops=findStops(data);
+    const body=document.getElementById("scheduleRows");
+    body.innerHTML="";
 
-try{
-const data=await api("/api/v1/train/schedule",{
-method:"POST",
-body:JSON.stringify({train:String(trainNumber(selectedTrain))})
-});
+    if(!stops.length){
+      document.getElementById("scheduleStatus").textContent=
+        "Schedule received, but station list format was not recognized. API response: "+JSON.stringify(data).slice(0,700);
+      return;
+    }
 
-const list=getList(data);
+    stops.forEach((s,i)=>{
+      const station=first(s,["station_name","station","name","stn_name","station_code","code"])||"--";
+      const arr=first(s,["arrival","arr_time","arrival_time","scheduled_arrival"])||"--";
+      const dep=first(s,["departure","dep_time","departure_time","scheduled_departure"])||"--";
+      const eta=first(s,["expected_arrival","actual_arrival","eta"])||"--";
+      const etd=first(s,["expected_departure","actual_departure","etd"])||"--";
+      const platform=first(s,["platform","platform_number","pf"])||"--";
+      const day=first(s,["day","day_count","day_number"])||"--";
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${esc(station)}</td><td>${esc(arr)}</td><td>${esc(dep)}</td><td>${esc(eta)}</td><td>${esc(etd)}</td><td>${esc(platform)}</td><td>${esc(day)}</td>`;
+      body.appendChild(tr);
+    });
 
-if(!list.length){
-box.innerHTML=`
-<h3>📋 Train Schedule</h3>
-<p>Schedule data received, but station details were not identified in the expected format.</p>`;
-return;
+    document.getElementById("scheduleStatus").textContent=
+      stops.length+" station stop(s) received. Scheduled and expected times are shown where supplied.";
+  }catch(e){
+    document.getElementById("scheduleStatus").textContent="Schedule error: "+e.message;
+  }
 }
 
-box.innerHTML="<h3>📋 Train Schedule</h3>"+list.map(s=>`
-<div class="train">
-<div><b>${escapeHTML(s.station_name||s.name||s.station||"Station")}</b>
-<small>Arrival: ${escapeHTML(s.arrival||s.arrival_time||"—")} |
-Departure: ${escapeHTML(s.departure||s.departure_time||"—")}</small></div>
-</div>`).join("");
-
-}catch(error){
-box.innerHTML="<h3>Schedule unavailable</h3><p>"+escapeHTML(error.message)+"</p>";
-}
-}
-
-async function liveStatus(){
-if(!selectedTrain){
-notify("Please search and select a train first.");
-focusSearch();
-return;
+function formatDelay(value){
+  if(value===null || value===undefined || value==="") return "--";
+  const n=Number(value);
+  if(!Number.isNaN(n)){
+    if(n>0) return n+" min late";
+    if(n<0) return Math.abs(n)+" min early";
+    return "On time";
+  }
+  return String(value);
 }
 
-const box=$("details");
-box.classList.add("show");
-box.innerHTML="<h3>⏱ Live Train Status</h3><p>Loading...</p>";
+async function loadLive(){
+  if(!selectedTrain?.number) return;
+  document.getElementById("trainStatus").textContent="Fetching latest running status...";
+  try{
+    const data=await post("/api/v1/train/live/status",{
+      train_number:selectedTrain.number,
+      date:selectedDate
+    });
 
-try{
-const date=new Date().toISOString().slice(0,10);
-const data=await api("/api/v1/train/live/status",{
-method:"POST",
-body:JSON.stringify({
-train:String(trainNumber(selectedTrain)),
-date:date
-})
-});
+    const status=findDeep(data,["running_status","status"])||"Status unavailable";
+    const current=findDeep(data,["current_station","currentStation","current_stn","cur_stn"]);
+    const next=findDeep(data,["next_station","nextStation","next_stn","nextStn"]);
+    const delay=findDeep(data,["delay","delay_mins","delay_minutes","late_by"]);
+    const eta=findDeep(data,["expected_arrival","eta","expectedArrival","arrival_time"]);
+    const platform=findDeep(data,["platform","platform_number","pf"]);
+    const lat=findDeep(data,["latitude","lat"]);
+    const lng=findDeep(data,["longitude","lng","lon"]);
 
-box.innerHTML="<h3>⏱ Live Train Status</h3><pre>"+
-escapeHTML(JSON.stringify(data,null,2))+"</pre>";
+    document.getElementById("running").textContent=String(status);
+    document.getElementById("currentStation").textContent=
+      typeof current==="object" ? first(current,["name","code"])||"--" : current||"--";
+    document.getElementById("delay").textContent=formatDelay(delay);
+    document.getElementById("nextStation").textContent=
+      typeof next==="object" ? first(next,["name","code"])||"--" : next||"--";
+    document.getElementById("expected").textContent=eta||"--";
+    document.getElementById("platform").textContent=platform||"Not available";
 
-}catch(error){
-box.innerHTML="<h3>Live status unavailable</h3><p>"+
-escapeHTML(error.message)+"</p>";
-}
-}
+    document.getElementById("trainStatus").textContent=
+      "Live status response received. Last checked: "+new Date().toLocaleTimeString();
 
-async function routeMap(){
-if(!selectedTrain){
-notify("Please select a train first.");
-focusSearch();
-return;
-}
-notify("Route map needs station coordinates from the data service.");
-}
-
-$("stationForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-const station=$("stationInput").value.trim();
-if(!station){
-notify("Enter station code or name");
-return;
+    if(lat!==null && lng!==null && mapInstance){
+      updateTrainMarker(Number(lng),Number(lat));
+    }
+  }catch(e){
+    document.getElementById("trainStatus").textContent=
+      "Live status unavailable: "+e.message+". Check the train number and journey start date.";
+  }
 }
 
-$("stationOutput").innerHTML="<p>Loading station information...</p>";
-
-try{
-const data=await api("/api/v1/station/live",{
-method:"POST",
-body:JSON.stringify({station:station,hours:3})
-});
-
-$("stationOutput").innerHTML="<pre>"+
-escapeHTML(JSON.stringify(data,null,2))+"</pre>";
-
-}catch(error){
-$("stationOutput").innerHTML="<p>"+escapeHTML(error.message)+"</p>";
-}
-});
-
-async function serviceUpdates(){
-$("updatesOutput").innerHTML="<p>Loading updates...</p>";
-
-try{
-const data=await api("/api/v1/live/exceptions");
-$("updatesOutput").innerHTML="<pre>"+
-escapeHTML(JSON.stringify(data,null,2))+"</pre>";
-}catch(error){
-$("updatesOutput").innerHTML="<p>"+escapeHTML(error.message)+"</p>";
-}
+async function loadRoute(){
+  if(!selectedTrain?.number) return;
+  show("mapPanel");
+  document.getElementById("mapStatus").textContent="Loading route geometry...";
+  try{
+    const geo=await api("/api/v1/train/"+encodeURIComponent(selectedTrain.number)+"/route");
+    drawMap(geo);
+  }catch(e){
+    document.getElementById("mapStatus").textContent=
+      "Route map unavailable: "+e.message;
+  }
 }
 
-function stationScroll(){
-$("stationPanel").scrollIntoView({behavior:"smooth"});
+function drawMap(geo){
+  const container=document.getElementById("map");
+  if(!window.maplibregl){
+    document.getElementById("mapStatus").textContent="Map library could not load.";
+    return;
+  }
+
+  if(!mapInstance){
+    mapInstance=new maplibregl.Map({
+      container:"map",
+      style:{
+        version:8,
+        sources:{
+          osm:{
+            type:"raster",
+            tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize:256,
+            attribution:"© OpenStreetMap contributors"
+          }
+        },
+        layers:[{id:"osm",type:"raster",source:"osm"}]
+      },
+      center:[78.9,22.5],
+      zoom:4,
+      pitch:48,
+      bearing:-12
+    });
+    mapInstance.addControl(new maplibregl.NavigationControl());
+  }
+
+  mapInstance.once("load",()=>addRouteLayer(geo));
+  if(mapInstance.loaded()) addRouteLayer(geo);
+  document.getElementById("mapStatus").textContent=
+    "3D perspective map. Train position appears when live coordinates are supplied.";
 }
 
-function focusSearch(){
-window.scrollTo({top:0,behavior:"smooth"});
-setTimeout(()=>$("trainInput").focus(),350);
-}
-
-function goHome(){
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-// LANGUAGE
-$("language").addEventListener("change",e=>{
-const lang=e.target.value;
-
-if(lang==="hi"){
-$("tagline").textContent="भारतीय रेलवे • स्मार्ट यात्रा";
-$("title").innerHTML="हर सफर के लिए,<br>एक स्मार्ट सर्च।";
-$("subtitle").textContent="ट्रेन खोजें, समय-सारणी देखें और यात्रा की जानकारी पाएँ।";
-$("trainInput").placeholder="ट्रेन का नाम या नंबर लिखें";
-$("searchBtn").textContent="खोजें →";
-$("quickTitle").textContent="RailTrack एक्सप्लोर करें";
-$("quickSubtitle").textContent="आपकी यात्रा की जरूरी सुविधाएँ";
-}
-else if(lang==="gu"){
-$("tagline").textContent="ભારતીય રેલવે • સ્માર્ટ મુસાફરી";
-$("title").innerHTML="દરેક મુસાફરી માટે,<br>એક સ્માર્ટ શોધ.";
-$("subtitle").textContent="ટ્રેન શોધો, સમયપત્રક જુઓ અને મુસાફરીની માહિતી મેળવો.";
-$("trainInput").placeholder="ટ્રેનનું નામ અથવા નંબર લખો";
-$("searchBtn").textContent="શોધો →";
-$("quickTitle").textContent="RailTrack શોધો";
-$("quickSubtitle").textContent="તમારી મુસાફરી માટે જરૂરી સુવિધાઓ";
-}
-else{
-$("tagline").textContent="INDIAN RAILWAYS • SMART JOURNEY";
-$("title").innerHTML="Every journey,<br>one smart search.";
-$("subtitle").textContent="Find trains, check schedules and follow your journey.";
-$("trainInput").placeholder="Enter train name or number";
-$("searchBtn").textContent="Search →";
-$("quickTitle").textContent="Explore RailTrack";
-$("quickSubtitle").textContent="Everything you need for your journey";
-}
-});
-</script>
-
-</body>
-</html>
+function addRouteLayer(geo){
+  if(!mapInstance) ret
