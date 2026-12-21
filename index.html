@@ -9,66 +9,200 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
 body{
  font-family:Arial,sans-serif;
  background:#071426;color:white;
- padding-bottom:80px
+ padding-bottom:85px;
+ min-height:100vh;
 }
+
 header{
- padding:22px 17px;background:#10243d;
- display:flex;justify-content:space-between;
- align-items:center
+ padding:20px 17px;
+ background:#10243d;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
 }
-.logo{font-size:22px;color:#43d9a3;font-weight:bold}
-.tagline{font-size:11px;color:#a8bbd0;margin-top:5px}
+
+.logo{
+ font-size:22px;
+ color:#43d9a3;
+ font-weight:bold;
+}
+
+.tagline{
+ font-size:11px;
+ color:#a8bbd0;
+ margin-top:5px;
+}
+
 .container{padding:20px 17px}
+
 h2{font-size:23px;margin-bottom:10px}
-.subtitle{color:#a8bbd0;margin-bottom:22px}
+
+.subtitle{
+ color:#a8bbd0;
+ margin-bottom:22px;
+ font-size:14px;
+}
+
 .search-box,.card{
- background:#142b46;border:1px solid #284563;
- border-radius:14px;padding:16px;margin-bottom:15px
+ background:#142b46;
+ border:1px solid #284563;
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:15px;
 }
+
 input{
- width:100%;padding:15px;border:0;
- border-radius:9px;background:#071426;
- color:white;font-size:16px
+ width:100%;
+ padding:15px;
+ border:1px solid #365776;
+ border-radius:9px;
+ background:#071426;
+ color:white;
+ font-size:16px;
+ outline:none;
 }
+
+input:focus{border-color:#20c997}
+
 button{
- cursor:pointer;border:0;border-radius:9px;
- padding:14px;font-size:15px;font-weight:bold
+ cursor:pointer;
+ border:0;
+ border-radius:9px;
+ padding:14px;
+ font-size:15px;
+ font-weight:bold;
 }
+
 .search-btn{
- width:100%;margin-top:12px;
- background:#20c997;color:#071426
+ width:100%;
+ margin-top:12px;
+ background:#20c997;
+ color:#071426;
 }
-.section-title{font-size:19px;margin:25px 0 14px}
-.muted{color:#a8bbd0;font-size:13px;line-height:1.7}
+
+.search-btn:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
+.clear-btn{
+ background:#203c5a;
+ color:white;
+ width:100%;
+ margin-top:9px;
+}
+
+.section-title{
+ font-size:19px;
+ margin:25px 0 14px;
+}
+
+.muted{
+ color:#a8bbd0;
+ font-size:13px;
+ line-height:1.7;
+}
+
 .result-btn{
- width:100%;text-align:left;
- margin:7px 0;background:#203c5a;color:white;
- border:1px solid #365776
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:8px 0;
+ background:#203c5a;
+ color:white;
+ border:1px solid #365776;
 }
-.result-btn small{display:block;color:#a8bbd0;margin-top:5px}
-.status{color:#20c997;font-weight:bold;font-size:13px}
+
+.result-btn small{
+ display:block;
+ color:#a8bbd0;
+ margin-top:6px;
+}
+
+.status{
+ color:#20c997;
+ font-weight:bold;
+ font-size:13px;
+ margin:10px 0;
+}
+
 .features{
- display:grid;grid-template-columns:1fr 1fr;gap:12px
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
 }
+
 .feature{
- padding:17px;background:#142b46;
- border:1px solid #284563;border-radius:12px
+ padding:17px 12px;
+ background:#142b46;
+ border:1px solid #284563;
+ border-radius:12px;
 }
-.feature p{font-size:12px;color:#a8bbd0;margin-top:7px}
+
+.feature p{
+ font-size:12px;
+ color:#a8bbd0;
+ margin-top:7px;
+}
+
 .notice{
- padding:13px;background:#392d16;
- color:#f5d58a;border-radius:10px;
- font-size:12px;line-height:1.6;margin-top:15px
+ padding:13px;
+ background:#392d16;
+ color:#f5d58a;
+ border-radius:10px;
+ font-size:12px;
+ line-height:1.6;
+ margin-top:15px;
 }
+
+.station{
+ background:#203c5a;
+ border:1px solid #365776;
+ padding:13px;
+ border-radius:9px;
+ margin-top:9px;
+}
+
+.station strong{font-size:14px}
+
+.station p{
+ color:#a8bbd0;
+ font-size:12px;
+ line-height:1.7;
+ margin-top:7px;
+}
+
+.error{color:#ff9999}
+
 nav{
- position:fixed;bottom:0;left:0;width:100%;
- background:#10243d;display:flex;
- justify-content:space-around;padding:16px 4px
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:#10243d;
+ display:flex;
+ justify-content:space-around;
+ padding:16px 4px;
+ border-top:1px solid #284563;
 }
-nav a{color:#c1d1e0;text-decoration:none;font-size:12px}
+
+nav a{
+ color:#c1d1e0;
+ text-decoration:none;
+ font-size:12px;
+}
+
+footer{
+ text-align:center;
+ color:#8296ac;
+ font-size:11px;
+ padding:22px 10px;
+}
+
 </style>
 </head>
 
@@ -85,24 +219,52 @@ nav a{color:#c1d1e0;text-decoration:none;font-size:12px}
 <main class="container">
 
 <h2>Where is your train?</h2>
-<p class="subtitle">Search trains across Indian Railways.</p>
+
+<p class="subtitle">
+ Search trains across Indian Railways.
+</p>
 
 <div class="search-box">
- <input id="trainInput"
- placeholder="Enter train number or name">
- <button class="search-btn" id="searchButton"
- onclick="searchTrain()">🔍 Search Train</button>
+
+ <input
+  id="trainInput"
+  type="text"
+  placeholder="Enter train number or name"
+  autocomplete="off"
+ >
+
+ <button
+  class="search-btn"
+  id="searchButton"
+  onclick="searchTrain()"
+ >
+ 🔍 Search Train
+ </button>
+
+ <button
+  class="clear-btn"
+  onclick="clearAll()"
+ >
+ ✕ Clear Search
+ </button>
+
 </div>
 
 <h3 class="section-title">Search Results</h3>
+
 <div id="results" class="card">
- <p class="muted">Enter a train number or name to search.</p>
+ <p class="muted">
+ Enter a train number or name to search.
+ </p>
 </div>
 
 <h3 class="section-title">Train Information</h3>
+
 <div id="information" class="card">
  <div class="status">● READY</div>
- <h3 style="margin:12px 0">Welcome to RailTrack India</h3>
+ <h3 style="margin:12px 0">
+ Welcome to RailTrack India
+ </h3>
  <p class="muted">
  Train name: Not selected<br>
  Train number: Not selected<br>
@@ -111,110 +273,272 @@ nav a{color:#c1d1e0;text-decoration:none;font-size:12px}
 </div>
 
 <h3 class="section-title">Explore Features</h3>
+
 <div class="features">
+
  <div class="feature">
-  <div>📍</div><b>Live Train Map</b>
+  <div>📍</div>
+  <b>Live Train Map</b>
   <p>Train location on map</p>
  </div>
+
  <div class="feature">
-  <div>⏱️</div><b>Train Status</b>
+  <div>⏱️</div>
+  <b>Train Status</b>
   <p>Running and delay status</p>
  </div>
+
  <div class="feature">
-  <div>🚉</div><b>Station Status</b>
+  <div>🚉</div>
+  <b>Station Status</b>
   <p>Station information</p>
  </div>
+
  <div class="feature">
-  <div>🛤️</div><b>Train Route</b>
+  <div>🛤️</div>
+  <b>Train Route</b>
   <p>Complete route information</p>
  </div>
+
 </div>
 
 <div class="notice">
  Information is supplied by an external data provider.
- Live location is not shown unless a live status request
- succeeds. Always verify important journey details.
+ Live location is not shown unless a verified live status
+ request succeeds. Always verify important journey details.
 </div>
 
 </main>
 
+<footer>
+ © 2026 RailTrack India<br>
+ Accurate Information. Smarter Journeys.
+</footer>
+
 <nav>
  <a href="#">🏠 Home</a>
  <a href="#trainInput">🔍 Search</a>
- <a href="#">🗺️ Map</a>
+ <a href="#information">🗺️ Map</a>
  <a href="#">👤 Profile</a>
 </nav>
 
 <script>
+
 const API = "https://lokox.devh.in";
+
+let searchRequestId = 0;
+let scheduleRequestId = 0;
+
+const input = document.getElementById("trainInput");
+const results = document.getElementById("results");
+const information = document.getElementById("information");
+const searchButton = document.getElementById("searchButton");
+
+function showMessage(element,message,isError=false){
+
+ element.replaceChildren();
+
+ const p = document.createElement("p");
+ p.className = isError ? "muted error" : "muted";
+ p.textContent = message;
+
+ element.appendChild(p);
+}
+
+function clearAll(){
+
+ searchRequestId++;
+ scheduleRequestId++;
+
+ input.value = "";
+
+ showMessage(
+  results,
+  "Enter a train number or name to search."
+ );
+
+ information.innerHTML = `
+  <div class="status">● READY</div>
+  <h3 style="margin:12px 0">Welcome to RailTrack India</h3>
+  <p class="muted">
+  Train name: Not selected<br>
+  Train number: Not selected<br>
+  Live status: Not connected
+  </p>
+ `;
+
+ searchButton.disabled = false;
+ searchButton.textContent = "🔍 Search Train";
+}
+
+function normalizeTrains(data){
+
+ let trains = [];
+
+ function add(number,name){
+
+  if(number === undefined || number === null) return;
+
+  trains.push({
+   number:String(number).trim(),
+   name:String(name || "Train").trim()
+  });
+
+ }
+
+ function read(obj,depth=0){
+
+  if(!obj || depth>5) return;
+
+  if(Array.isArray(obj)){
+   obj.forEach(item=>read(item,depth+1));
+   return;
+  }
+
+  if(typeof obj !== "object") return;
+
+  const number =
+   obj.number ||
+   obj.train_number ||
+   obj.trainNumber ||
+   obj.train_no;
+
+  const name =
+   obj.name ||
+   obj.train_name ||
+   obj.trainName;
+
+  if(number){
+   add(number,name);
+   return;
+  }
+
+  if(obj.data) read(obj.data,depth+1);
+  if(obj.trains) read(obj.trains,depth+1);
+  if(obj.results) read(obj.results,depth+1);
+
+  if(!obj.data && !obj.trains && !obj.results){
+
+   Object.entries(obj).forEach(([key,value])=>{
+
+    if(typeof value === "string" && /^\d+$/.test(key)){
+     add(key,value);
+    }
+
+   });
+  }
+
+ }
+
+ read(data);
+
+ const unique = [];
+ const seen = new Set();
+
+ trains.forEach(train=>{
+
+  if(!train.number) return;
+
+  const key = train.number;
+
+  if(!seen.has(key)){
+   seen.add(key);
+   unique.push(train);
+  }
+
+ });
+
+ return unique;
+}
 
 async function searchTrain(){
 
- const input = document.getElementById("trainInput");
- const results = document.getElementById("results");
- const button = document.getElementById("searchButton");
-
  const query = input.value.trim();
 
+ const currentRequest = ++searchRequestId;
+
+ scheduleRequestId++;
+
+ showMessage(
+  results,
+  "Connecting to train database..."
+ );
+
+ showMessage(
+  information,
+  "Select a train to view its schedule."
+ );
+
  if(!query){
-  results.textContent = "Please enter a train number or name.";
+
+  showMessage(results,"Please enter a train number or name.",true);
   return;
  }
 
- button.disabled = true;
- button.textContent = "Searching...";
- results.textContent = "Connecting to train database...";
+ searchButton.disabled = true;
+ searchButton.textContent = "Searching...";
 
  try{
 
-  const url = API + "/api/v1/search/train?q=" +
-              encodeURIComponent(query);
+  const url =
+   API + "/api/v1/search/train?q=" +
+   encodeURIComponent(query);
 
   const response = await fetch(url);
 
   if(!response.ok){
-   throw new Error("API response: " + response.status);
+   throw new Error("API Error " + response.status);
   }
 
   const data = await response.json();
 
+  if(currentRequest !== searchRequestId) return;
+
+  let trains = normalizeTrains(data);
+
+  if(/^\d+$/.test(query)){
+
+   trains = trains.filter(
+    train => train.number === query
+   );
+
+  }else{
+
+   const q = query.toLowerCase();
+
+   trains.sort((a,b)=>{
+
+    const aExact = a.name.toLowerCase() === q ? 0 : 1;
+    const bExact = b.name.toLowerCase() === q ? 0 : 1;
+
+    return aExact-bExact;
+
+   });
+
+  }
+
   results.replaceChildren();
 
-  let trains = [];
+  if(!trains.length){
 
-  if(Array.isArray(data)){
-   data.forEach(item=>{
-    if(typeof item === "object" && item !== null){
-     if(item.number || item.train_number){
-      trains.push({
-       number: String(item.number || item.train_number),
-       name: String(item.name || item.train_name || "Train")
-      });
-     }else{
-      Object.entries(item).forEach(([number,name])=>{
-       trains.push({number:String(number),name:String(name)});
-      });
-     }
-    }
-   });
-  }else if(data && typeof data === "object"){
-   Object.entries(data).forEach(([number,name])=>{
-    trains.push({number:String(number),name:String(name)});
-   });
-  }
+   showMessage(
+    results,
+    "No matching trains found. Try another train number or name."
+   );
 
- if(/^\d+$/.test(query)){
-  trains = trains.filter(t => t.number === query);
-}
- if(trains.length === 0){
-   results.textContent =
-    "No matching trains found. Try another number or name.";
    return;
   }
+
+  const count = document.createElement("p");
+  count.className = "status";
+  count.textContent = trains.length + " TRAIN(S) FOUND";
+
+  results.appendChild(count);
 
   trains.forEach(train=>{
 
    const item = document.createElement("button");
+
    item.className = "result-btn";
 
    const name = document.createElement("strong");
@@ -225,154 +549,235 @@ async function searchTrain(){
 
    item.append(name,number);
 
-   item.onclick = ()=>{
-    showTrain(train);
-   };
+   item.addEventListener("click",()=>showTrain(train));
 
    results.appendChild(item);
+
   });
 
  }catch(error){
 
-  results.textContent =
-   "Unable to connect. Please check your internet and try again.";
+  if(currentRequest !== searchRequestId) return;
 
   console.error(error);
 
+  showMessage(
+   results,
+   "Unable to connect to train database. Please try again.",
+   true
+  );
+
  }finally{
 
-  button.disabled = false;
-  button.textContent = "🔍 Search Train";
+  if(currentRequest === searchRequestId){
+
+   searchButton.disabled = false;
+   searchButton.textContent = "🔍 Search Train";
+
+  }
+
  }
+
 }
 
+function findStops(obj,depth=0){
+
+ if(depth>7 || !obj) return [];
+
+ if(Array.isArray(obj)){
+
+  const stationArray = obj.filter(item=>
+   item &&
+   typeof item === "object" &&
+   (
+    "station" in item ||
+    "station_name" in item ||
+    "stationName" in item ||
+    "station_code" in item ||
+    "stationCode" in item ||
+    "arrival" in item ||
+    "departure" in item
+   )
+  );
+
+  if(stationArray.length) return stationArray;
+
+  for(const item of obj){
+
+   const found = findStops(item,depth+1);
+
+   if(found.length) return found;
+
+  }
+
+ }
+
+ if(typeof obj === "object"){
+
+  for(const [key,value] of Object.entries(obj)){
+
+   const keyName = key.toLowerCase();
+
+   if(
+    Array.isArray(value) &&
+    ["stops","stations","schedule","route","train_route"]
+    .includes(keyName)
+   ){
+
+    const found = findStops(value,depth+1);
+
+    if(found.length) return found;
+
+   }
+
+   const found = findStops(value,depth+1);
+
+   if(found.length) return found;
+
+  }
+
+ }
+
+ return [];
+
+}
 
 async function showTrain(train){
-document.getElementById("results").replaceChildren();
-document.getElementById("information").replace Children();
 
- const box = document.getElementById("information");
+ const currentRequest = ++scheduleRequestId;
 
- box.textContent = "Loading train schedule...";
+ information.replaceChildren();
 
- try {
-   const response = await fetch(
-     "https://lokox.devh.in/api/v1/train/schedule",
-     {
-       method: "POST",
-       headers: {
-         "Content-Type": "application/json"
-       },
-       body: JSON.stringify({
-         train: train.number
-       })
-     }
-   );
+ const loading = document.createElement("p");
+ loading.className = "muted";
+ loading.textContent = "Loading train schedule...";
 
-   if(!response.ok){
-     throw new Error("API Error: " + response.status);
+ information.appendChild(loading);
+
+ try{
+
+  const response = await fetch(
+   API + "/api/v1/train/schedule",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+     train:train.number
+    })
    }
+  );
 
-   const data = await response.json();
+  if(!response.ok){
+   throw new Error("Schedule API Error " + response.status);
+  }
 
-   console.log("Schedule response:", data);
+  const data = await response.json();
 
-   box.replaceChildren();
+  if(currentRequest !== scheduleRequestId) return;
 
-   const title = document.createElement("h3");
-   title.textContent = train.name + " (" + train.number + ")";
+  console.log("Train schedule:",data);
 
-   const status = document.createElement("p");
-   status.className = "status";
-   status.textContent = "● SCHEDULE RESPONSE RECEIVED";
+  information.replaceChildren();
 
-   box.append(title,status);
+  const title = document.createElement("h3");
+  title.textContent = train.name + " (" + train.number + ")";
 
-   function findStops(obj, depth=0){
-     if(depth > 5 || !obj) return [];
+  const status = document.createElement("p");
+  status.className = "status";
+  status.textContent = "● SCHEDULE DATA RECEIVED";
 
-     if(Array.isArray(obj)){
-       if(obj.length && obj.every(x =>
-         x && typeof x === "object" &&
-         !Array.isArray(x) &&
-         ("station" in x || "station_name" in x ||
-          "station_code" in x || "stationName" in x ||
-          "name" in x || "code" in x)
-       )) return obj;
+  information.append(title,status);
 
-       for(const item of obj){
-         const found = findStops(item,depth+1);
-         if(found.length) return found;
-       }
-     }
+  const stops = findStops(data);
 
-     if(typeof obj === "object"){
-       for(const value of Object.values(obj)){
-         const found = findStops(value,depth+1);
-         if(found.length) return found;
-       }
-     }
+  if(!stops.length){
 
-     return [];
-   }
+   const message = document.createElement("p");
+   message.className = "muted";
+   message.textContent =
+    "Schedule data received, but station details could not be identified.";
 
-   const stops = findStops(data);
+   information.appendChild(message);
 
-   if(!stops.length){
-     const msg = document.createElement("p");
-     msg.className = "muted";
-     msg.textContent =
-       "Schedule received, but station format needs checking.";
-     box.append(msg);
-     return;
-   }
+   return;
+  }
 
-   const heading = document.createElement("h3");
-   heading.textContent = "Complete Train Route (" + stops.length + " stops)";
-   heading.style.margin = "18px 0";
-   box.append(heading);
+  const heading = document.createElement("h3");
+  heading.style.margin = "20px 0 12px";
+  heading.textContent = "Complete Train Route (" + stops.length + " stops)";
 
-   stops.forEach((stop,index)=>{
+  information.appendChild(heading);
 
-     const card = document.createElement("div");
-     card.className = "result-btn";
-     card.style.padding = "12px";
+  stops.forEach((stop,index)=>{
 
-     const name = document.createElement("strong");
-     name.textContent =
-       (index+1) + ". " +
-       (stop.station_name || stop.stationName ||
-        stop.station || stop.name || stop.code || "Station");
+   const station = document.createElement("div");
+   station.className = "station";
 
-     const timing = document.createElement("p");
-     timing.className = "muted";
+   const name = document.createElement("strong");
 
-     timing.textContent =
-       "Arrival: " + (stop.arrival || stop.arrival_time || "--") +
-       "\nDeparture: " + (stop.departure || stop.departure_time || "--") +
-       "\nHalt: " + (stop.halt || stop.halt_time || "--");
+   name.textContent =
+    (index+1) + ". " +
+    (
+     stop.station_name ||
+     stop.stationName ||
+     stop.station ||
+     stop.name ||
+     stop.station_code ||
+     stop.stationCode ||
+     stop.code ||
+     "Station"
+    );
 
-     timing.style.whiteSpace = "pre-line";
+   const times = document.createElement("p");
 
-     card.append(name,timing);
-     box.append(card);
-   });
+   times.textContent =
+    "Arrival: " +
+    (stop.arrival || stop.arrival_time || stop.arrivalTime || "--") +
+    "\nDeparture: " +
+    (stop.departure || stop.departure_time || stop.departureTime || "--") +
+    "\nHalt: " +
+    (stop.halt || stop.halt_time || stop.haltTime || "--");
 
- } catch(error) {
+   times.style.whiteSpace = "pre-line";
 
-   box.textContent =
-     "Unable to load schedule. Please try again.";
+   station.append(name,times);
 
-   console.error(error);
+   information.appendChild(station);
+
+  });
+
+  information.scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+  });
+
+ }catch(error){
+
+  if(currentRequest !== scheduleRequestId) return;
+
+  console.error(error);
+
+  showMessage(
+   information,
+   "Unable to load train schedule. Please try again.",
+   true
+  );
+
  }
+
 }
 
-document.getElementById("trainInput")
- .addEventListener("keydown",event=>{
-  if(event.key === "Enter") searchTrain();
- });
+input.addEventListener("keydown",event=>{
+
+ if(event.key==="Enter"){
+  searchTrain();
+ }
+
+});
+
 </script>
 
 </body>
 </html>
-
