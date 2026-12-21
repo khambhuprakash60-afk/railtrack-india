@@ -194,74 +194,74 @@ function normalizeTrains(data){
  return trains;
 }
 
+
 async function searchTrain(){
- const query=input.value.trim();
+ const query = input.value.trim();
 
  if(!query){
   showMessage(results,"Please enter a train number or name.",true);
-  input.focus();
   return;
  }
 
- const request=++searchRequestId;
+ const request = ++searchRequestId;
  scheduleRequestId++;
 
- searchButton.disabled=true;
- searchButton.textContent="Searching...";
+ searchButton.disabled = true;
+ searchButton.textContent = "Searching...";
 
  showMessage(results,"Connecting to train database...");
  showMessage(information,"Select a train to view its schedule.");
 
- try{
-  const url=API+"/api/v1/search/train?q="+encodeURIComponent(query);
+ const controller = new AbortController();
+ const timeout = setTimeout(()=>controller.abort(),12000);
 
-  const response=await fetch(url,{
+ try{
+  const url = API + "/api/v1/search/train?q=" + encodeURIComponent(query);
+
+  const response = await fetch(url,{
    method:"GET",
-   headers:{"Accept":"application/json"}
+   headers:{"Accept":"application/json"},
+   signal:controller.signal
   });
 
   if(!response.ok){
-   throw new Error("Server returned HTTP "+response.status);
+   throw new Error("Server error: HTTP " + response.status);
   }
 
-  const data=await response.json();
+  const data = await response.json();
 
-  if(request!==searchRequestId) return;
+  if(request !== searchRequestId) return;
 
-  let trains=normalizeTrains(data);
+  console.log("API RESPONSE:",data);
+
+  let trains = normalizeTrains(data);
 
   if(/^\d+$/.test(query)){
-   trains=trains.filter(t=>t.number===query);
-  }else{
-   const q=query.toLowerCase();
-   trains.sort((a,b)=>
-    Number(b.name.toLowerCase().includes(q))-
-    Number(a.name.toLowerCase().includes(q))
-   );
+   trains = trains.filter(t=>t.number === query);
   }
 
   results.replaceChildren();
 
   if(!trains.length){
-   showMessage(results,"No matching trains found. Try another train number or name.");
+   showMessage(results,"API connected, but no matching train was found.");
    return;
   }
 
-  const count=document.createElement("p");
-  count.className="status";
-  count.textContent=trains.length+" TRAIN(S) FOUND";
+  const count = document.createElement("p");
+  count.className = "status";
+  count.textContent = trains.length + " TRAIN(S) FOUND";
   results.appendChild(count);
 
   trains.forEach(train=>{
-   const button=document.createElement("button");
-   button.className="result-btn";
-   button.type="button";
+   const button = document.createElement("button");
+   button.className = "result-btn";
+   button.type = "button";
 
-   const name=document.createElement("strong");
-   name.textContent=train.name;
+   const name = document.createElement("strong");
+   name.textContent = train.name;
 
-   const number=document.createElement("small");
-   number.textContent="Train Number: "+train.number;
+   const number = document.createElement("small");
+   number.textContent = "Train Number: " + train.number;
 
    button.append(name,number);
    button.addEventListener("click",()=>showTrain(train));
@@ -269,18 +269,22 @@ async function searchTrain(){
   });
 
  }catch(error){
+  if(request !== searchRequestId) return;
+
   console.error("Search error:",error);
-  if(request===searchRequestId){
-   showMessage(results,
-    "Search failed: "+error.message+
-    "\nCheck your internet connection or API server.",
-    true
-   );
+
+  if(error.name === "AbortError"){
+   showMessage(results,"Request timed out. API server did not respond within 12 seconds.",true);
+  }else{
+   showMessage(results,"Search failed: " + error.message,true);
   }
+
  }finally{
-  if(request===searchRequestId){
-   searchButton.disabled=false;
-   searchButton.textContent="🔍 Search Train";
+  clearTimeout(timeout);
+
+  if(request === searchRequestId){
+   searchButton.disabled = false;
+   searchButton.textContent = "🔍 Search Train";
   }
  }
 }
