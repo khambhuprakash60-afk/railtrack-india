@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>RailTrack India | Smart Train Tracking</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#152238;--muted:#718096;--line:#e5eaf2;--blue:#2563eb;--navy:#101827;--green:#059669;--red:#dc2626;--shadow:0 8px 28px rgba(20,35,60,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#101827,#1e3a5f);color:white;padding:18px max(16px,calc((100% - 1100px)/2));}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#2563eb;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#cbd5e1;font-size:12px;letter-spacing:.08em}
+main{max-width:1100px;margin:18px auto;padding:0 14px 40px}.tabs{display:flex;gap:8px;overflow:auto;padding:5px 1px 13px;scrollbar-width:none}.tab{border:1px solid var(--line);background:#fff;color:#475569;border-radius:10px;padding:10px 13px;white-space:nowrap;font-weight:650;cursor:pointer}.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.row{display:flex;gap:9px;flex-wrap:wrap}.field{flex:1;min-width:150px}label{display:block;font-size:12px;font-weight:700;color:#526176;margin:0 0 6px}input,select{width:100%;padding:12px;border:1px solid #d8e0eb;border-radius:10px;background:white;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb1c}
+button.primary,button.secondary{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf2f8;color:#334155}.actions{display:flex;gap:8px;align-items:end}.hint,.status{font-size:13px;color:var(--muted);margin-top:10px}.error{color:var(--red)}.success{color:var(--green)}
+.result{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px;cursor:pointer;background:white}.result:active{background:#f4f8ff}.result strong{display:block}.result small{color:var(--muted)}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:12px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pill{display:inline-block;padding:4px 8px;background:#eff6ff;color:#1d4ed8;border-radius:99px;font-size:11px;font-weight:800}
+#map{height:510px;width:100%;border-radius:13px;overflow:hidden;background:#e2e8f0}.map-wrap{position:relative}.map-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.map-tools button{padding:9px 12px}.map-note{font-size:12px;color:var(--muted);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:#64748b;background:#f8fafc}.table-wrap{overflow:auto}.stop{font-weight:650}.muted{color:var(--muted)}.live-dot{display:inline-block;width:8px;height:8px;background:#10b981;border-radius:50%;margin-right:6px}.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.info-tile{padding:12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc}.info-tile small{display:block;color:var(--muted);font-size:11px}.info-tile strong{display:block;margin-top:3px}.station-choice{display:flex;justify-content:space-between;align-items:center;gap:10px}.station-choice button{border:0;background:#eaf1ff;color:#1d4ed8;border-radius:8px;padding:8px 11px;font-weight:700}.board-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}@media(max-width:620px){.info-grid{grid-template-columns:1fr 1fr}}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:18px}
+@media(max-width:620px){main{margin-top:12px}.card{padding:14px}.grid2{grid-template-columns:1fr}#map{height:440px}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🚆</div><div><h1>RailTrack India</h1><p>INDIAN RAILWAYS · SMART JOURNEY</p></div></div></header>
+<main>
+<nav class="tabs" aria-label="App sections">
+<button class="tab active" data-tab="train">Train Search</button>
+<button class="tab" data-tab="station">Station Search</button>
+<button class="tab" data-tab="live">Live Status</button>
+<button class="tab" data-tab="board">Station Board</button>
+<button class="tab" data-tab="between">From – To Journey</button>
+<button class="tab" data-tab="mapPanel">Route Map</button>
+</nav>
+
+<section id="train" class="panel active">
+<div class="card"><h2>Where is your train?</h2><p class="sub">Search by train name or train number. Select a result to view its complete schedule and route.</p>
+<div class="row"><div class="field"><label>TRAIN NAME / NUMBER</label><input id="trainQuery" placeholder="e.g. 12951 or Mumbai Rajdhani" autocomplete="off"></div><div class="actions"><button class="primary" id="trainSearchBtn">Search</button><button class="secondary" id="trainClearBtn">Clear</button></div></div><div id="trainResults" class="status">Enter a train name or number to get started.</div></div>
+<div class="card" id="trainDetails" hidden><h2 id="trainTitle">Train Information</h2><p class="sub" id="trainSubtitle"></p><div class="row" style="margin-bottom:12px"><div class="field"><label>JOURNEY DATE</label><input type="date" id="journeyDate"></div><button class="secondary" id="scheduleRefresh">Refresh Schedule</button></div><div id="scheduleBox"></div></div>
+</section>
+
+<section id="station" class="panel">
+<div class="card"><h2>Station Search</h2><p class="sub">Find a station by name or station code.</p><div class="row"><div class="field"><label>STATION NAME / CODE</label><input id="stationQuery" placeholder="e.g. Ahmedabad or ADI"></div><div class="actions"><button class="primary" id="stationSearchBtn">Search</button></div></div><div id="stationResults" class="status">Search for a station.</div><div id="stationDetails"></div></div>
+</section>
+
+<section id="live" class="panel">
+<div class="card"><h2>Live Train Status</h2><p class="sub">Check running information for a selected journey date.</p><div class="row"><div class="field"><label>TRAIN NUMBER</label><input id="liveTrainNo" placeholder="e.g. 12951"></div><div class="field"><label>JOURNEY DATE</label><input type="date" id="liveDate"></div><div class="actions"><button class="primary" id="liveSearchBtn">Track Train</button></div></div><div id="liveResult" class="status">Enter train number and journey date.</div></div>
+</section>
+
+<section id="board" class="panel">
+<div class="card"><h2>Station Board</h2><p class="sub">View scheduled trains for a station. Enter a station name; code resolution is handled automatically.</p><div class="row"><div class="field"><label>STATION NAME / CODE</label><input id="boardStation" placeholder="e.g. New Delhi"></div><div class="field"><label>BOARD TYPE</label><select id="boardDirection"><option value="both">Arrivals & Departures</option><option value="arrival">Arrivals</option><option value="departure">Departures</option></select></div><div class="actions"><button class="primary" id="boardSearchBtn">Show Board</button></div></div><div id="boardResult" class="status">Enter a station to view its board.</div></div>
+</section>
+
+<section id="between" class="panel">
+<div class="card"><h2>From – To Journey Planner</h2><p class="sub">Choose source and destination stations to find available trains and journey timings.</p><div class="row"><div class="field"><label>FROM STATION</label><input id="fromStation" placeholder="e.g. Ahmedabad"></div><div class="field"><label>TO STATION</label><input id="toStation" placeholder="e.g. Mumbai Central"></div><div class="field"><label>JOURNEY DATE</label><input type="date" id="betweenDate"></div><div class="actions"><button class="primary" id="betweenSearchBtn">Find Trains</button></div></div><div id="betweenResult" class="status">Enter source, destination and date.</div></div>
+</section>
+
+<section id="mapPanel" class="panel">
+<div class="card"><h2>Train Route Map</h2><p class="sub">Geographical route and station markers are displayed from route geometry returned by the data service.</p>
+<div class="row"><div class="field"><label>TRAIN NUMBER</label><input id="mapTrainNo" placeholder="e.g. 12951"></div><div class="actions"><button class="primary" id="mapLoadBtn">Show Route</button><button class="secondary" id="mapFitBtn">Fit Route</button></div></div>
+<div class="map-tools"><button class="secondary" id="mapRoadBtn">Road</button><button class="secondary" id="mapSatelliteBtn">Satellite</button><button class="secondary" id="mapResetBtn">Reset View</button></div>
+<div class="map-wrap"><div id="map"></div></div><div id="mapMessage" class="map-note">Enter a train number and tap Show Route. Route display requires valid geographic coordinates or GeoJSON from the API.</div>
+</div>
+</section>
+</main>
+<footer>RailTrack India · Data availability depends on the connected railway data service.</footer>
+
+<script>
+'use strict';
+const API_BASE='https://lokox.devh.in/api/v1';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+['journeyDate','liveDate','betweenDate'].forEach(id=>$(id).value=today());
+let selectedTrain=null, mapInstance=null, mapMarkers=[], currentRouteGeo=null, currentMapStyle='road', liveTimer=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, options={}) {
+  const res=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const raw=await res.text(); let data; try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!res.ok) throw new Error(data?.message||data?.error||`API error ${res.status}`);
+  return data;
+}
+const post=(path,body)=>api(path,{method:'POST',body:JSON.stringify(body)});
+function setMessage(id,msg,kind=''){ $(id).innerHTML=`<span class="${kind}">${esc(msg)}</span>`; }
+function unwrap(x){return x?.data??x?.result??x?.payload??x}
+function normalizeTrainResults(raw){
+  let v=unwrap(raw); if(v?.trains)v=v.trains; if(v?.results)v=v.results;
+  if(!Array.isArray(v)&&v&&typeof v==='object') v=Object.entries(v).map(([number,name])=>({train_number:number,train_name:name}));
+  if(!Array.isArray(v))return [];
+  return v.map(x=>{
+    if(typeof x==='string')return {train_number:x,train_name:x};
+    if(x&&typeof x==='object'&&!x.train_number&&!x.number){const key=Object.keys(x).find(k=>/^\d{4,6}$/.test(k));if(key)return {train_number:key,train_name:x[key]};}
+    return {train_number:x.train_number||x.train_no||x.number||x.code||'',train_name:x.train_name||x.name||x.train||x.label||''};
+  }).filter(x=>x.train_number||x.train_name);
+}
+function normalizeStations(raw){
+  let v=unwrap(raw); if(v?.stations)v=v.stations; if(v?.results)v=v.results;
+  if(!Array.isArray(v)&&v&&typeof v==='object')v=Object.values(v);
+  if(!Array.isArray(v))return [];
+  return v.map(x=>typeof x==='string'?{name:x,code:''}:{name:x.station_name||x.name||x.station||'',code:x.station_code||x.code||x.station_id||''}).filter(x=>x.name||x.code);
+}
+async function resolveStationCode(name){
+  const s=normalizeStations(await api('/search/station?q='+encodeURIComponent(name)));
+  const exact=s.find(x=>x.name.toLowerCase()===name.toLowerCase()||x.code.toLowerCase()===name.toLowerCase())||s[0];
+  if(!exact)throw new Error('Station not found. Try another station name.');
+  if(exact.code)return exact.code;
+  const resolved=await post('/resolve/names',{request_stations:[exact.name],request_trains:[]});
+  const list=unwrap(resolved); const first=Array.isArray(list)?list[0]:list?.stations?.[0];
+  const code=first?.station_code||first?.code||first?.resolved_code;
+  if(!code)throw new Error('Station code could not be resolved by the API.');
+  return code;
+}
+function showTrainResults(list){
+  const box=$('trainResults'); if(!list.length){box.innerHTML='<div class="empty">No matching trains returned by the data service.</div>';return;}
+  box.innerHTML=list.map((t,i)=>`<div class="result" data-index="${i}"><strong>${esc(t.train_name||'Train')} <span class="pill">${esc(t.train_number||'')}</span></strong><small>Tap to view full route and schedule</small></div>`).join('');
+  [...box.querySelectorAll('.result')].forEach(el=>el.addEventListener('click',()=>selectTrain(list[Number(el.dataset.index)])));
+}
+async function searchTrains(){
+  const q=$('trainQuery').value.trim(); if(!q)return setMessage('trainResults','Enter train name or number.','error');
+  setMessage('trainResults','Searching…');
+  try{const list=normalizeTrainResults(await api('/search/train?q='+encodeURIComponent(q)));showTrainResults(list);}
+  catch(e){setMessage('trainResults',e.message,'error')}
+}
+async function selectTrain(t){
+  selectedTrain=t;$('trainDetails').hidden=false;$('trainTitle').textContent=`${t.train_name||'Train'} (${t.train_number||'N/A'})`;$('trainSubtitle').textContent='Complete schedule · Arrival and departure information';
+  $('mapTrainNo').value=t.train_number||'';$('liveTrainNo').value=t.train_number||'';
+  await loadSchedule();
+}
+function normStops(raw){
+  let v=unwrap(raw); if(v?.route)v=v.route;if(v?.stops)v=v.stops;if(v?.schedule)v=v.schedule;if(v?.stations)v=v.stations;
+  if(!Array.isArray(v))return [];
+  return v.map((s,i)=>({name:s.station_name||s.station||s.name||s.stn_name||'',code:s.station_code||s.code||'',arrival:s.arrival_time||s.arrival||s.arr_time||'—',departure:s.departure_time||s.departure||s.dep_time||'—',day:s.day||s.day_number||s.day_count||'',platform:s.platform||s.platform_number||'—',distance:s.distance||s.distance_km||''})).filter(s=>s.name||s.code);
+}
+async function loadSchedule(){
+  if(!selectedTrain?.train_number)return;
+  $('scheduleBox').innerHTML='<div class="status">Loading schedule…</div>';
+  try{const raw=await post('/train/schedule',{train:String(selectedTrain.train_number)});const stops=normStops(raw);
+    if(!stops.length){$('scheduleBox').innerHTML='<div class="empty">Schedule data is not available from the API.</div>';return}
+    $('scheduleBox').innerHTML=`<div class="table-wrap"><table><thead><tr><th>#</th><th>Station</th><th>Arrival</th><th>Departure</th><th>Day</th><th>Platform</th></tr></thead><tbody>${stops.map((s,i)=>`<tr><td>${i+1}</td><td class="stop">${esc(s.name)}${s.code?`<br><small class="muted">${esc(s.code)}</small>`:''}</td><td>${esc(s.arrival)}</td><td>${esc(s.departure)}</td><td>${esc(s.day||'—')}</td><td>${esc(s.platform)}</td></tr>`).join('')}</tbody></table></div>`;
+    currentRouteGeo=makeRouteGeo(stops); if($('mapPanel').classList.contains('active'))drawRoute(currentRouteGeo);
+  }catch(e){$('scheduleBox').innerHTML=`<div class="empty error">${esc(e.message)}</div>`}
+}
+let selectedStationCode='',selectedStationName='';
+async function searchStations(){
+ const q=$('stationQuery').value.trim();if(!q)return setMessage('stationResults','Enter station name or code.','error');
+ setMessage('stationResults','Searching station matches…');$('stationDetails').innerHTML='';
+ try{const list=normalizeStations(await api('/search/station?q='+encodeURIComponent(q)));const exact=list.filter(x=>(x.name||'').toLowerCase()===q.toLowerCase()||(x.code||'').toLowerCase()===q.toLowerCase());const shown=exact.length?exact:list.filter(x=>(x.name||'').toLowerCase().includes(q.toLowerCase())||(x.code||'').toLowerCase().includes(q.toLowerCase()));
+ if(!shown.length){$('stationResults').innerHTML='<div class="empty">No matching station found. Check spelling and try again.</div>';return;}
+ $('stationResults').innerHTML=shown.map((x,i)=>`<div class="result station-choice"><div><strong>${esc(x.name||x.code)}</strong><small>${esc(x.code||'Code not supplied')}</small></div><button type="button" data-station-index="${i}">Select</button></div>`).join('');
+ [...$('stationResults').querySelectorAll('[data-station-index]')].forEach(b=>b.onclick=()=>{const x=shown[Number(b.dataset.stationIndex)];selectedStationName=x.name||q;selectedStationCode=x.code||'';$('stationQuery').value=selectedStationName;$('stationResults').innerHTML=`<div class="result"><strong>Selected: ${esc(selectedStationName)}</strong><small>${esc(selectedStationCode||'Code not supplied')}</small></div>`;$('stationDetails').innerHTML=`<div class="card"><h2>${esc(selectedStationName)}</h2><p class="sub">Selected station details</p><p>Station code: <b>${esc(selectedStationCode||'Not supplied')}</b></p><button class="primary" id="stationBoardFromSelection">View station board</button></div>`;$('stationBoardFromSelection').onclick=()=>{$('boardStation').value=selectedStationCode||selectedStationName;activateTab('board');loadBoard()};});
+ }catch(e){setMessage('stationResults',e.message,'error')}
+}
+let latestLiveData=null;
+async function loadLive(){
+ const train=$('liveTrainNo').value.trim(),date=$('liveDate').value;if(!train||!date)return setMessage('liveResult','Train number and journey date are required.','error');setMessage('liveResult','Fetching live running status…');
+ try{const r=unwrap(await post('/train/live/status',{train_number:train,date}))||{};latestLiveData=r;const current=r.current_station_name||r.current_station||r.station_name||r.last_station||'Not supplied';const next=r.next_station_name||r.next_station||r.upcoming_station||r.next_stop?.station_name||r.next_stop?.name||'Not supplied';const eta=r.next_station_eta||r.next_arrival||r.eta||r.next_stop?.eta||r.next_stop?.arrival_time||'Not supplied';const lat=Number(r.latitude??r.lat??r.current_location?.lat??r.location?.lat??r.coordinates?.[1]);const lng=Number(r.longitude??r.lng??r.lon??r.current_location?.lng??r.location?.lng??r.coordinates?.[0]);const hasPos=Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+ $('liveResult').innerHTML=`<div class="result"><strong><span class="live-dot"></span>${esc(r.running_status||r.status||r.message||'Status not supplied')}</strong><div class="info-grid"><div class="info-tile"><small>Current / last reported station</small><strong>${esc(current)}</strong></div><div class="info-tile"><small>Next station</small><strong>${esc(next)}</strong></div><div class="info-tile"><small>Expected arrival at next station</small><strong>${esc(eta)}</strong></div><div class="info-tile"><small>Delay</small><strong>${esc(r.delay??r.delay_minutes??'Not supplied')}</strong></div><div class="info-tile"><small>GPS coordinates</small><strong>${hasPos?'Received':'Not supplied by API'}</strong></div><div class="info-tile"><small>Last updated</small><strong>${esc(r.updated_at||r.last_updated||'Not supplied')}</strong></div></div>${hasPos?'<button class="primary" id="showLiveOnMap">Show train location on map</button>':''}${Array.isArray(r.stops)?renderLiveStops(r.stops):''}</div>`;
+ if(hasPos)$('showLiveOnMap').onclick=()=>{activateTab('mapPanel');ensureMap();new maplibregl.Marker({color:'#16a34a'}).setLngLat([lng,lat]).setPopup(new maplibregl.Popup().setText(`Train ${train} · API reported position`)).addTo(mapInstance);mapInstance.flyTo({center:[lng,lat],zoom:11});$('mapMessage').textContent='Showing GPS position returned by the live-status API.'};
+ }catch(e){setMessage('liveResult',e.message,'error')}
+}
+function renderLiveStops(stops){if(!Array.isArray(stops))return '';return `<div class="table-wrap"><table><thead><tr><th>Station</th><th>Actual arrival</th><th>Expected arrival</th><th>Departure</th></tr></thead><tbody>${stops.map(s=>`<tr><td>${esc(s.station_name||s.name||'—')}</td><td>${esc(s.actual_arrival||'—')}</td><td>${esc(s.expected_arrival||s.eta||'—')}</td><td>${esc(s.actual_departure||s.departure||'—')}</td></tr>`).join('')}</tbody></table></div>`}
+async function loadBoard(){
+ const q=$('boardStation').value.trim();if(!q)return setMessage('boardResult','Enter a station name or code.','error');setMessage('boardResult','Resolving station and loading station board…');
+ try{const code=await resolveStationCode(q),r=unwrap(await post('/station/schedule',{station_code:code}));let a=r?.trains||r?.arrivals||r?.departures||r?.schedule||r;if(!Array.isArray(a))a=[];const d=$('boardDirection').value;a=a.filter(t=>d==='both'||(d==='arrival'&&(t.arrival_time||t.arrival))||(d==='departure'&&(t.departure_time||t.departure)));$('boardResult').innerHTML=a.length?`<div class="board-head"><strong>${esc(q)} <span class="pill">${esc(code)}</span></strong><span class="muted">${a.length} train records</span></div><div class="table-wrap"><table><thead><tr><th>Train</th><th>Arrival</th><th>Departure</th><th>Expected / Status</th><th>Platform</th></tr></thead><tbody>${a.map(t=>`<tr><td><b>${esc(t.train_name||t.name||t.train_number||'Train')}</b><br><small>${esc(t.train_number||t.number||'')}</small></td><td>${esc(t.arrival_time||t.arrival||'—')}</td><td>${esc(t.departure_time||t.departure||'—')}</td><td>${esc(t.expected_time||t.expected_arrival||t.status||t.delay||'—')}</td><td>${esc(t.platform||t.platform_number||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No station-board records returned by the API.</div>'}catch(e){setMessage('boardResult',e.message,'error')}
+}
+async function searchBetween(){
+ const from=$('fromStation').value.trim(),to=$('toStation').value.trim(),date=$('betweenDate').value;if(!from||!to||!date)return setMessage('betweenResult','From, To and date are required.','error');setMessage('betweenResult','Searching trains…');
+ try{const raw=unwrap(await post('/search/route',{from,to,date}));let list=raw?.trains||raw?.results||raw;if(!Array.isArray(list))list=[];$('betweenResult').innerHTML=list.length?list.map(t=>`<div class="result"><strong>${esc(t.train_name||t.name||'Train')} <span class="pill">${esc(t.train_number||t.number||'')}</span></strong><small>Departure ${esc(t.departure_time||'—')} · Arrival ${esc(t.arrival_time||'—')}</small></div>`).join(''):'<div class="empty">No trains returned for this route and date.</div>'}
+ catch(e){setMessage('betweenResult',e.message,'error')}
+}
+
+/* MAP IMPROVEMENT: normalize API responses, recover nested GeoJSON, build a line
+   from ordered station coordinates when available, and fit the full route bounds. */
+function validCoordinate(c){return Array.isArray(c)&&c.length>=2&&Number.isFinite(Number(c[0]))&&Number.isFinite(Number(c[1]))&&Math.abs(Number(c[0]))<=180&&Math.abs(Number(c[1]))<=90}
+function extractRouteGeo(raw){
+ let candidates=[raw]; const seen=new Set();
+ while(candidates.length){const v=candidates.shift();if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);
+   if(v.type==='FeatureCollection'||v.type==='Feature'||v.type==='LineString'||v.type==='MultiLineString'||v.type==='GeometryCollection')return v;
+   for(const k of ['data','result','payload','geojson','geo_json','route_geojson','routeGeoJSON','geometry','geometry_data','map','route','features','coordinates'])if(v[k]&&typeof v[k]==='object')candidates.push(v[k]);
+ }
+ return null;
+}
+function collectCoordinates(obj,out=[]){
+ if(!obj)return out;
+ if(Array.isArray(obj)){if(validCoordinate(obj)){out.push([Number(obj[0]),Number(obj[1])]);return out;}obj.forEach(v=>collectCoordinates(v,out));return out;}
+ if(typeof obj==='object'){if(obj.coordinates)collectCoordinates(obj.coordinates,out);else if(obj.geometry)collectCoordinates(obj.geometry,out);else if(obj.features)collectCoordinates(obj.features,out);else if(obj.type==='FeatureCollection'&&obj.features)obj.features.forEach(f=>collectCoordinates(f,out));else Object.values(obj).forEach(v=>{if(v&&typeof v==='object')collectCoordinates(v,out)});}
+ return out;
+}
+function getGeoCoordinates(geo){return collectCoordinates(geo,[])}
+function stationPoint(s){
+ const lat=Number(s.latitude??s.lat??s.location?.lat??s.coordinates?.[1]??s.geometry?.coordinates?.[1]);
+ const lng=Number(s.longitude??s.lng??s.lon??s.location?.lng??s.coordinates?.[0]??s.geometry?.coordinates?.[0]);
+ return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?[lng,lat]:null;
+}
+function makeRouteGeo(points,original=null){
+ const coords=(points||[]).map(stationPoint).filter(Boolean);
+ if(coords.length<2)return original;
+ return {type:'FeatureCollection',features:[
+  {type:'Feature',properties:{kind:'train-route'},geometry:{type:'LineString',coordinates:coords}},
+  ...(points||[]).map((p,i)=>{const c=stationPoint(p);return c?{type:'Feature',properties:{kind:'station',name:p.station_name||p.name||p.station||`Stop ${i+1}`,sequence:i+1},geometry:{type:'Point',coordinates:c}}:null}).filter(Boolean)
+ ]};
+}
+function clearMapMarkers(){mapMarkers.forEach(m=>m.remove());mapMarkers=[]}
+function ensureMap(){
+ if(mapInstance)return;
+ mapInstance=new maplibregl.Map({container:'map',style:mapStyle('road'),center:[78.9629,22.5937],zoom:4.2,attributionControl:true});
+ mapInstance.addControl(new maplibregl.NavigationControl(),'top-right');
+ mapInstance.on('error',e=>{if(e?.error)console.warn('MapLibre:',e.error)});
+}
+function mapStyle(which){
+ if(which==='satellite')return {version:8,sources:{sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Tiles © Esri'}},layers:[{id:'satellite',type:'raster',source:'sat'}]};
+ return {version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm',type:'raster',source:'osm'}]};
+}
+function drawRoute(geo){
+ if(!mapInstance||!geo)return false;
+ const normalized=geo.type==='FeatureCollection'?geo:(geo.type==='Feature'?{type:'FeatureCollection',features:[geo]}:geo.type?{type:'FeatureCollection',features:[{type:'Feature',properties:{kind:'train-route'},geometry:geo}]}:null);
+ if(!normalized)return false;
+ const coords=getGeoCoordinates(normalized);
+ if(coords.length<2)return false;
+ const features=normalized.features||[];
+ const lineFeatures=features.filter(f=>['LineString','MultiLineString'].includes(f.geometry?.type));
+ const stationFeatures=features.filter(f=>f.geometry?.type==='Point');
+ const lineCoords=coords;
+ const fallbackLine={type:'Feature',properties:{kind:'train-route'},geometry:{type:'LineString',coordinates:lineCoords}};
+ const sourceData={type:'FeatureCollection',features:lineFeatures.length?lineFeatures: [fallbackLine]};
+ const pointData={type:'FeatureCollection',features:stationFeatures};
+ const paint=()=>{
+  ['rail-route-line','rail-route-casing','rail-route-stations'].forEach(id=>{if(mapInstance.getLayer(id))mapInstance.removeLayer(id)});
+  ['rail-route-source','rail-station-source'].forEach(id=>{if(mapInstance.getSource(id))mapInstance.removeSource(id)});
+  mapInstance.addSource('rail-route-source',{type:'geojson',data:sourceData});
+  mapInstance.addLayer({id:'rail-route-casing',type:'line',source:'rail-route-source',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':9,'line-opacity':.9}});
+  mapInstance.addLayer({id:'rail-route-line',type:'line',source:'rail-route-source',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e11d48','line-width':5}});
+  if(pointData.features.length){mapInstance.addSource('rail-station-source',{type:'geojson',data:pointData});mapInstance.addLayer({id:'rail-route-stations',type:'circle',source:'rail-station-source',paint:{'circle-radius':5,'circle-color':'#2563eb','circle-stroke-color':'#fff','circle-stroke-width':2}});}
+  const bounds=new maplibregl.LngLatBounds();coords.forEach(c=>bounds.extend(c));
+  mapInstance.fitBounds(bounds,{padding:{top:55,bottom:55,left:45,right:45},maxZoom:8,duration:900});
+ };
+ if(mapInstance.isStyleLoaded())paint();else mapInstance.once('load',paint);
+ return true;
+}
+let currentRouteDestination=null,userLocationMarker=null;
+function showDirectionsFromMyLocation(){if(!navigator.geolocation)return setMessage('mapMessage','This browser does not support location sharing.','error');setMessage('mapMessage','Getting your current location…');navigator.geolocation.getCurrentPosition(async pos=>{const origin=[pos.coords.longitude,pos.coords.latitude],dest=currentRouteDestination;if(!dest)return setMessage('mapMessage','Destination coordinates are unavailable in route data.','error');try{const u=`https://router.project-osrm.org/route/v1/driving/${origin[0]},${origin[1]};${dest[0]},${dest[1]}?overview=false`;const j=await(await fetch(u)).json();if(!j.routes?.length)throw Error('No road route returned.');const r=j.routes[0],km=(r.distance/1000).toFixed(1),mins=Math.round(r.duration/60);if(userLocationMarker)userLocationMarker.remove();userLocationMarker=new maplibregl.Marker({color:'#16a34a'}).setLngLat(origin).setPopup(new maplibregl.Popup().setText('Your current location')).addTo(mapInstance);mapInstance.fitBounds(new maplibregl.LngLatBounds(origin,dest),{padding:55,maxZoom:10});setMessage('mapMessage',`Your location to route destination: about ${km} km · ${mins} min by road (OSRM estimate).`,'success')}catch(e){setMessage('mapMessage',e.message,'error')}},()=>setMessage('mapMessage','Location permission denied or location unavailable.','error'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+async function loadRouteMap(){const n=$('mapTrainNo').value.trim()||selectedTrain?.train_number;if(!n)return setMessage('mapMessage','Enter a train number first.','error');setMessage('mapMessage','Loading route and available live position…');ensureMap();mapInstance.resize();let raw=null,errors=[];for(const path of [`/train/${encodeURIComponent(n)}/route`,`/map/train/${encodeURIComponent(n)}/route`]){try{raw=await api(path);if(raw)break}catch(e){errors.push(e.message)}}let geo=extractRouteGeo(raw);if(!geo){try{const sch=await post('/train/schedule',{train:String(n)});geo=makeRouteGeo(normStops(sch).map(x=>x.raw))}catch(e){errors.push(e.message)}}if(!geo)return setMessage('mapMessage','API did not provide route geometry or station coordinates. '+errors.join(' · '),'error');currentRouteGeo=geo;const coords=getGeoCoordinates(geo);if(coords.length<2||!drawRoute(geo))return setMessage('mapMessage','Route needs at least two valid geographic points from the API.','error');currentRouteDestination=coords[coords.length-1];let note='Exact live train GPS position was not supplied by the API.';try{const live=unwrap(await post('/train/live/status',{train_number:n,date:$('liveDate').value||today()}))||{};const lat=Number(live.latitude??live.lat??live.current_location?.lat??live.location?.lat??live.coordinates?.[1]);const lng=Number(live.longitude??live.lng??live.lon??live.current_location?.lng??live.location?.lng??live.coordinates?.[0]);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){new maplibregl.Marker({color:'#16a34a'}).setLngLat([lng,lat]).setPopup(new maplibregl.Popup().setText(`Train ${n} · API reported GPS position`)).addTo(mapInstance);note='API live GPS position marker is displayed.'}const next=live.next_station_name||live.next_station||live.next_stop?.station_name||live.next_stop?.name;const eta=live.next_station_eta||live.next_arrival||live.eta||live.next_stop?.eta||live.next_stop?.arrival_time;if(next||eta)note+=` Next station: ${next||'Not supplied'} · Expected arrival: ${eta||'Not supplied'}.`}catch(e){note+=' Live status request failed: '+e.message}$('mapMessage').innerHTML=`<span class="success">Route loaded for train ${esc(n)}.</span> ${esc(note)} <button class="secondary" id="myLocationDirections" type="button">My location → destination ETA</button>`;$('myLocationDirections').onclick=showDirectionsFromMyLocation}
+function activateTab(id){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+ if(id==='mapPanel'){ensureMap();setTimeout(()=>{mapInstance.resize();if(currentRouteGeo)drawRoute(currentRouteGeo)},100)}
+ if(id==='live'&&liveTimer===null){liveTimer=setInterval(()=>{if($('live').classList.contains('active')&&$('liveTrainNo').value.trim())loadLive()},60000)}
+ if(id!=='live'&&liveTimer!==null){clearInterval(liveTimer);liveTimer=null}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+$('trainSearchBtn').onclick=searchTrains;$('trainQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchTrains()});
+$('trainClearBtn').onclick=()=>{$('trainQuery').value='';$('trainResults').textContent='Enter a train name or number to get started.';$('trainDetails').hidden=true;selectedTrain=null};
+$('scheduleRefresh').onclick=loadSchedule;$('stationSearchBtn').onclick=searchStations;$('stationQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchStations()});
+$('liveSearchBtn').onclick=loadLive;$('boardSearchBtn').onclick=loadBoard;$('betweenSearchBtn').onclick=searchBetween;
+$('mapLoadBtn').onclick=loadRouteMap;$('mapFitBtn').onclick=fitRoute;$('mapRoadBtn').onclick=()=>changeMapStyle('road');$('mapSatelliteBtn').onclick=()=>changeMapStyle('satellite');
+$('mapResetBtn').onclick=()=>{if(mapInstance)mapInstance.flyTo({center:[78.9629,22.5937],zoom:4.2})};
+$('journeyDate').addEventListener('change',()=>{});$('liveDate').value=today();
+</script>
+</body>
+</html>
